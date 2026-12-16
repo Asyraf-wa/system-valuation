@@ -25,6 +25,8 @@
 
 **Rancangan penilaian.** Anggaran akan dibandingkan dengan kos sebenar menggunakan MMRE, Pred(25) dan MAE. MMRE diketahui berat sebelah [8, 15, 16], jadi Standardised Accuracy berbanding tekaan rawak [16] turut dilaporkan. Penilaian menggunakan pengesahan silang dan ujian statistik antara model. Untuk julat, kami mengukur liputan sebenar berbanding tahap keyakinan yang dinyatakan. Semua metrik dilaporkan berasingan mengikut kategori pembinaan.
 
+**Batasan.** Tool ini alat bantu keputusan berasaskan bukti, bukan penentu harga. (1) Output ialah anggaran berbentuk julat, bukan fakta: model meramal daripada corak data lampau, dan projek baharu mungkin tidak mengikutinya. (2) Input seperti kiraan saiz, kerumitan, kadar dan andaian manfaat bergantung pada pertimbangan pengguna; nilai paling subjektif. (3) Harga akhir ditentukan oleh pasaran dan rundingan; tool hanya memberi lantai (kos) dan siling (nilai). (4) Sebelum dataset tempatan mencukupi, kalibrasi bergantung pada data luar negara yang lama, dan model ditanda sementara. (5) Tool ini bukan penilaian rasmi aset, IP atau syarikat untuk tujuan undang-undang, kewangan atau pelaburan. (6) Kesan pemilikan dan IP kod jana AI kepada nilai di luar skop.
+
 **Hasil.** (1) Tool sumber terbuka `system-valuation` beserta dokumentasi untuk pelajar. (2) Dataset terbuka projek perisian Malaysia. (3) Penyertaan pertandingan inovasi. (4) Paper penyelidikan (persidangan atau jurnal kejuruteraan perisian).
 
 *Rujukan [1–18] dan status pengesahannya: lihat [REFERENCES.md](REFERENCES.md).*

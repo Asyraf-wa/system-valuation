@@ -8,7 +8,7 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [ ] Lengkapkan CITATION.cff (nama penuh, ORCID, afiliasi)
 - [ ] Tentukan status lesen CTP-Theme untuk digunakan dalam repo sumber terbuka ini
 - [ ] Sahkan pilihan: localStorage tanpa log masuk untuk MVP
-- [ ] Tambah bahagian "Batasan" dalam PROPOSAL.md
+- [x] Tambah bahagian "Batasan" dalam PROPOSAL.md
 
 ## Fasa 1: Data
 - [ ] Muat turun dataset PROMISE (Desharnais, NASA93, Maxwell, China); rekod sumber, lesen dan bilangan rekod sebenar dalam `data/README.md`
