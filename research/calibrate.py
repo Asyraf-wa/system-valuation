@@ -172,6 +172,9 @@ def silhavy_evidence():
     per_ucp = sorted(e / u for e, u in zip(effort, ucp))
     karner = [20 * u for u in ucp]
     mre = [abs(e - k) / e for e, k in zip(effort, karner)]
+    # Spread of the fixed 20 h/UCP line in log space: nothing is fitted, so divide by n.
+    log_resid = [math.log(e / k) for e, k in zip(effort, karner)]
+    sigma_karner = math.sqrt(sum(r * r for r in log_resid) / len(log_resid))
     mae = statistics.fmean(abs(e - k) for e, k in zip(effort, karner))
     q = statistics.quantiles(per_ucp, n=10)
     return {
@@ -189,22 +192,26 @@ def silhavy_evidence():
             "pred25": round(sum(m <= 0.25 for m in mre) / len(mre), 4),
             "sa": round(1 - mae / mae_random_guess(effort), 4),
         },
+        "karner_20_log_sigma": round(sigma_karner, 6),
         "conclusion": "Median hours per UCP is close to Karner's 20, but effort is not correlated with UCP in this data, "
-        "so it is not used to fit a, b or sigma.",
+        "so it is not used to fit a or b. The spread of Karner's line on these projects (karner_20_log_sigma) "
+        "is used as sigma.",
     }
 
 
-def ucp_karner(borrowed_sigma):
+def ucp_karner():
+    evidence = silhavy_evidence()
+    sigma = evidence["karner_20_log_sigma"]
     return {
         "schema": "system-valuation/model@0.1",
         "id": "ucp-karner",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "method": "ucp",
         "size_unit": "use_case_points",
         "effort_unit": "person_hours",
         "form": "loglinear",
         "formula": "effort_hours = exp(a) * size^b * exp(e), e ~ Normal(0, sigma^2)",
-        "coefficients": {"a": round(math.log(20), 6), "b": 1.0, "sigma": round(borrowed_sigma, 6)},
+        "coefficients": {"a": round(math.log(20), 6), "b": 1.0, "sigma": sigma},
         "valid_size_range": None,
         "provisional": True,
         "calibration": {
@@ -213,15 +220,20 @@ def ucp_karner(borrowed_sigma):
             "date": TODAY,
             "script": "research/calibrate.py",
             "basis": "Karner (1993) productivity factor of 20 person-hours per UCP (docs/REFERENCES.md [4]).",
-            "sigma_basis": "Not calibrated: borrowed from the larger sigma of fp-china and loc-nasa93.",
+            "sigma_basis": "Spread of Karner's 20 h/UCP on the 71 Silhavy projects: root mean square of "
+            "ln(actual / (20 * UCP)). Before 0.1.2 sigma was borrowed from fp-china and loc-nasa93 (0.9356), "
+            "which made ranges about three times wider than this evidence supports.",
         },
         "accuracy": None,
-        "evidence": silhavy_evidence(),
+        "evidence": evidence,
         "build_category": BUILD_CATEGORY_DEFAULTS,
         "notes": [
             "Uncalibrated. Karner validated the method on only a few projects.",
             "External check on 71 projects (Silhavy et al.): see evidence. The data supports the 20 h/UCP level "
-            "but cannot calibrate the slope or the uncertainty.",
+            "but cannot calibrate the slope.",
+            "Sigma may be too narrow for small local projects: the Silhavy projects are large (about 110 to 660 UCP), "
+            "come from few organisations and their effort varies little (about 5,800 to 8,000 hours). "
+            "Recalibrate with local data.",
         ],
     }
 
@@ -229,7 +241,7 @@ def ucp_karner(borrowed_sigma):
 def main():
     fp = fp_china()
     loc = loc_nasa93()
-    ucp = ucp_karner(max(fp["coefficients"]["sigma"], loc["coefficients"]["sigma"]))
+    ucp = ucp_karner()
     for doc in (fp, loc, ucp):
         out = ROOT / "models" / f"{doc['id']}-v{doc['version'][:3]}.json"
         out.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

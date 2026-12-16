@@ -88,7 +88,7 @@ return [
         assert_same(404, $c->request('GET', 'includes/config.php')['status'], 'private folder blocked');
         // The worked example on the methods page uses the engine's own numbers.
         $methods = $c->request('GET', 'methods.php?lang=ms')['body'];
-        foreach (['Contoh kiraan: sistem tempahan bilik', '1 × 1 + 3 × 3 = 10', '46.3 × 20', 'RM 78,244'] as $needle) {
+        foreach (['Contoh kiraan: sistem tempahan bilik', '1 × 1 + 3 × 3 = 10', '46.3 × 20', 'RM 30,293'] as $needle) {
             assert_true(str_contains($methods, $needle), "methods example shows $needle");
         }
     },

@@ -90,10 +90,10 @@
   },
   "cost": {
     "rate_myr_hour": {
-      "low": 40,
-      "high": 70
+      "low": 20,
+      "high": 40
     },
-    "overhead": 0.3,
+    "overhead": 0.1,
     "ai": {
       "monthly_subscription_myr": 90,
       "months": 4
@@ -104,10 +104,10 @@
       {
         "type": "time_saving",
         "hours_per_year": {
-          "low": 2000,
-          "high": 4000
+          "low": 1500,
+          "high": 3000
         },
-        "rate_myr_hour": 35
+        "rate_myr_hour": 30
       }
     ],
     "years": 3,

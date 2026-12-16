@@ -44,7 +44,7 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Ujian silang PHP ↔ Python; lulus pada PHP 8.1 dan 8.3
 - [x] Uji formula UCP: laporan asal Karner tidak dapat diakses; pemberat diuji dengan 71 projek Silhavy (UAW, UUCW, UCP sepadan semua) dan disemak dengan Nassif et al.; percanggahan dalam draf Cohn direkod
 - [ ] (Pilihan) Dapatkan salinan sah laporan Karner (cth. melalui perpustakaan) untuk menyemak contoh kiraan asal
-- [x] Sahkan dan muat turun data UCP Silhavy (CC BY 4.0). Tidak sesuai untuk kalibrasi (usaha tidak berkorelasi dengan UCP); digunakan sebagai bukti luaran dalam `ucp-karner` v0.1.1
+- [x] Sahkan dan muat turun data UCP Silhavy (CC BY 4.0). Tidak sesuai untuk kalibrasi (usaha tidak berkorelasi dengan UCP); digunakan sebagai bukti luaran dalam `ucp-karner` v0.1.1, dan sebagai asas sigma sejak v0.1.2
 - [x] Cari data UCP lain untuk kalibrasi (16 Disember 2026): tiada set data awam berlesen selain Silhavy. Lihat `data/README.md`
 - [ ] (Pilihan) Emel Nassif atau Azzeh untuk meminta data UCP mereka (110 projek); jika tiada, kalibrasi UCP dengan data tempatan (Fasa 3)
 - [x] Rangka UI web daripada CTP-Theme (`public/`)

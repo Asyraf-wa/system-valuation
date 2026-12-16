@@ -1,7 +1,7 @@
 {
   "schema": "system-valuation/model@0.1",
   "id": "ucp-karner",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "method": "ucp",
   "size_unit": "use_case_points",
   "effort_unit": "person_hours",
@@ -10,7 +10,7 @@
   "coefficients": {
     "a": 2.995732,
     "b": 1.0,
-    "sigma": 0.935602
+    "sigma": 0.362391
   },
   "valid_size_range": null,
   "provisional": true,
@@ -20,7 +20,7 @@
     "date": "2026-12-16",
     "script": "research/calibrate.py",
     "basis": "Karner (1993) productivity factor of 20 person-hours per UCP (docs/REFERENCES.md [4]).",
-    "sigma_basis": "Not calibrated: borrowed from the larger sigma of fp-china and loc-nasa93."
+    "sigma_basis": "Spread of Karner's 20 h/UCP on the 71 Silhavy projects: root mean square of ln(actual / (20 * UCP)). Before 0.1.2 sigma was borrowed from fp-china and loc-nasa93 (0.9356), which made ranges about three times wider than this evidence supports."
   },
   "accuracy": null,
   "evidence": {
@@ -48,7 +48,8 @@
       "pred25": 0.5211,
       "sa": -1.3877
     },
-    "conclusion": "Median hours per UCP is close to Karner's 20, but effort is not correlated with UCP in this data, so it is not used to fit a, b or sigma."
+    "karner_20_log_sigma": 0.362391,
+    "conclusion": "Median hours per UCP is close to Karner's 20, but effort is not correlated with UCP in this data, so it is not used to fit a or b. The spread of Karner's line on these projects (karner_20_log_sigma) is used as sigma."
   },
   "build_category": {
     "traditional": {
@@ -66,6 +67,7 @@
   },
   "notes": [
     "Uncalibrated. Karner validated the method on only a few projects.",
-    "External check on 71 projects (Silhavy et al.): see evidence. The data supports the 20 h/UCP level but cannot calibrate the slope or the uncertainty."
+    "External check on 71 projects (Silhavy et al.): see evidence. The data supports the 20 h/UCP level but cannot calibrate the slope.",
+    "Sigma may be too narrow for small local projects: the Silhavy projects are large (about 110 to 660 UCP), come from few organisations and their effort varies little (about 5,800 to 8,000 hours). Recalibrate with local data."
   ]
 }
