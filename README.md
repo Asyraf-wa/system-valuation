@@ -1,6 +1,6 @@
-# system-valuation
+# Costra (system-valuation)
 
-Tool sumber terbuka untuk menganggar **kos**, **nilai** dan **harga** sistem perisian. Anggarannya diberi dalam bentuk julat dengan tahap keyakinan, bukan satu angka sahaja.
+**Costra** (*cost strategy*) ialah tool sumber terbuka untuk menganggar **kos**, **nilai** dan **harga** sistem perisian. Anggarannya diberi dalam bentuk julat dengan tahap keyakinan, bukan satu angka sahaja.
 
 - **Kos** = usaha × kadar
 - **Nilai** = manfaat kepada pelanggan
@@ -35,6 +35,8 @@ Atau dengan PHP sendiri:
 ```bash
 php -S localhost:8160 -t public public/router.php
 ```
+
+Logo, ikon dan imej pratonton pautan dijana semula dengan `bin/brand.sh` (Docker, imej Playwright; tiada pemasangan).
 
 Sumbangan projek disimpan sebagai fail JSON dalam `data/private/contributions/` (tidak masuk git). Tukar lokasi dengan pemboleh ubah persekitaran `SV_CONTRIBUTIONS_DIR`.
 

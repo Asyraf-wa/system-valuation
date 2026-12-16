@@ -3,8 +3,8 @@
   Project settings (CTP-Theme config, adapted for system-valuation).
 */
 
-const APP_NAME = 'System Valuation';
-const APP_WORDMARK = 'SYSTEM VALUATION';
+const APP_NAME = 'Costra';
+const APP_WORDMARK = 'COSTRA';
 const APP_VERSION = '0.1.0';
 const APP_DESCRIPTION = 'Estimate the cost, value and price range of a software system, with the evidence behind every number.';
 

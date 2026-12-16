@@ -101,7 +101,7 @@ if ($reference): ?>
 <section class="card" aria-labelledby="info-title">
     <div class="card-header"><h2 class="card-title" id="info-title"><?= e(__('Before you start')) ?></h2></div>
     <div class="card-body sv-prose">
-        <p><?= e(__('System Valuation is a personal open-source project, not an official study of a university or company. Your data helps calibrate the estimates with real Malaysian projects.')) ?></p>
+        <p><?= e(__('Costra is a personal open-source project, not an official study of a university or company. Your data helps calibrate the estimates with real Malaysian projects.')) ?></p>
         <ul>
             <li><?= e(__('We do not ask for your name, email, company, client or project name.')) ?></li>
             <li><?= e(__('Answers are kept privately by the maintainer. Before anything is published, money and effort are rounded and rare combinations are merged so a project cannot be recognised.')) ?></li>

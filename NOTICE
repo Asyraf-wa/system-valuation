@@ -13,7 +13,9 @@ Licensing overview:
   (https://github.com/Asyraf-wa/CTP-Theme), Copyright 2026 Asyraf, used under
   the MIT License (public/LICENSE-CTP-Theme.txt). docs/design.md is copied from
   the same theme under the same licence. Changes made for system-valuation are
-  licensed under Apache-2.0.
+  licensed under Apache-2.0. tools/brand/build.mjs (logo and icon builder,
+  run by bin/brand.sh) and the CTP-Theme mark used in the Costra logo come
+  from the same theme under the same licence.
 - Fonts, icons and Chart.js bundled with the theme keep their own licences:
   see public/THIRD-PARTY-NOTICES.md.
 - Third-party datasets in data/raw/ keep their original licences, recorded in

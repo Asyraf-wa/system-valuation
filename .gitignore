@@ -34,3 +34,7 @@ desktop.ini
 .idea/
 .vscode/
 *.swp
+
+# Brand builder dependencies (bin/brand.sh)
+tools/brand/node_modules/
+tools/brand/package-lock.json

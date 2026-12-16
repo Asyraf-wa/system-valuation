@@ -4,7 +4,7 @@ Panduan untuk agen AI (dan manusia) yang bekerja dalam repo ini.
 
 ## Konteks
 
-system-valuation menganggar kos, nilai dan julat harga sistem perisian. Baca dulu:
+system-valuation (nama aplikasi: **Costra**, *cost strategy*) menganggar kos, nilai dan julat harga sistem perisian. Nama repo dan kunci skema (`system-valuation/input@0.1` dan lain-lain) kekal. Baca dulu:
 
 1. [docs/PROPOSAL.md](docs/PROPOSAL.md): masalah dan soalan kajian
 2. [docs/PRD.md](docs/PRD.md): ciri dan skop

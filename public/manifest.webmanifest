@@ -1,6 +1,6 @@
 {
-    "name": "System Valuation",
-    "short_name": "System Valuation",
+    "name": "Costra",
+    "short_name": "Costra",
     "description": "Estimate the cost, value and price range of a software system.",
     "start_url": "index.php",
     "scope": "./",

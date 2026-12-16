@@ -47,7 +47,7 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Rangka UI web daripada CTP-Theme (`public/`)
 - [x] Web: wizard dan laporan (F1, F9), BM/EN (F10), simpan di pelayar dan import/eksport JSON
 - [x] Web: borang sumbangan (F15) + ujian hujung ke hujung
-- [ ] Logo, ikon dan imej pratonton pautan sendiri (`bin/brand.sh` CTP-Theme, perlu Node)
+- [x] Nama aplikasi: Costra (*cost strategy*). Logo, ikon dan imej pratonton pautan dijana dengan `bin/brand.sh` (Docker), menggunakan tanda CTP-Theme
 - [ ] Ujian axe-core dan Lighthouse (alat CTP-Theme, perlu Node)
 - [ ] Laporan PDF (F9): buat masa ini guna cetak pelayar
 
