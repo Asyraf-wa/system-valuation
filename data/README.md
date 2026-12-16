@@ -22,7 +22,26 @@ Status: ✅ = sumber dan lesen disahkan pada 16 Disember 2026 · ⚠️ = belum 
 | Desharnais | Repositori PROMISE (salinan lama di uOttawa) | Belum diketahui | `desharnais.arff` | ⚠️ Tiada rekod Zenodo ditemui. Sahkan sumber dan lesen sebelum memuat turun atau commit. |
 | ISBSG D&E Repository | https://www.isbsg.org/product/data-subscription/ | Berbayar, lesen pengguna tunggal 12 bulan | — | Tidak boleh diedarkan. Simpan dalam `private/` sahaja. |
 
-Semasa memuat turun, rekod juga:
+### Fail yang sudah dimuat turun
+
+Dimuat turun daripada Zenodo pada 16 Disember 2026. Checksum MD5 setiap fail sepadan dengan nilai yang diterbitkan oleh Zenodo. Fail disimpan tanpa diubah.
+
+| Fail | Rekod | Atribut | Pemboleh ubah usaha | Unit usaha | SHA-256 |
+|---|---|---|---|---|---|
+| `raw/nasa93/nasa93.arff` | 93 | 24 | `act_effort` | Bulan-orang (1 bulan = 152 jam), menurut komen dalam fail | `bcc97ecc…41d5` |
+| `raw/nasa93/nasa93-dem.arff` | 93 | 27 | `effort` | Bulan-orang (1 bulan = 152 jam), menurut komen dalam fail | `0d0f76ab…5169` |
+| `raw/maxwell/maxwell.arff` | 62 | 27 | `Effort` | ⚠️ Tidak dinyatakan dalam fail | `13ea83d5…0fde` |
+| `raw/maxwell/README.txt` | — | — | — | — | `fc325b1f…b9fd` |
+| `raw/china/china.arff` | 499 | 19 | `Effort`, `N_effort` | ⚠️ Tidak dinyatakan dalam fail | `ae9df9c5…2c58` |
+
+Nota:
+- Tiada nilai hilang (`?`) dalam mana-mana fail.
+- `nasa93.arff` dan `nasa93-dem.arff` ialah 93 projek yang sama dalam dua format: yang pertama guna pemacu kos COCOMO 81, yang kedua guna pemacu COCOMO II dan menambah `defects` serta `months`.
+- Unit usaha Maxwell dan China perlu disahkan daripada penerbitan asal sebelum digunakan dalam kalibrasi.
+- Fail NASA93 meminta pengguna mengikut garis panduan penghargaan PROMISE apabila menerbitkan hasil.
+- Checksum penuh: jalankan `sha256sum data/raw/*/*`.
+
+Untuk muat turun akan datang, rekod juga:
 - tarikh muat turun dan checksum SHA-256 setiap fail;
 - bilangan rekod dan atribut **sebenar** (sumber sekunder memberi angka yang berbeza, cth. Desharnais 81 atau 77 projek);
 - unit usaha (jam-orang atau bulan-orang).

@@ -11,7 +11,9 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Tambah bahagian "Batasan" dalam PROPOSAL.md
 
 ## Fasa 1: Data
-- [ ] Muat turun dataset PROMISE (Desharnais, NASA93, Maxwell, China); rekod sumber, lesen dan bilangan rekod sebenar dalam `data/README.md`
+- [x] Muat turun NASA93, Maxwell, China; rekod sumber, lesen, checksum dan bilangan rekod dalam `data/README.md`
+- [ ] Sahkan unit usaha Maxwell dan China daripada penerbitan asal
+- [ ] Sahkan sumber dan lesen Desharnais sebelum memuat turun
 - [ ] Reka kamus data tempatan (medan dalam PROPOSAL.md, termasuk kategori pembinaan)
 - [ ] Sediakan borang soal selidik dan borang persetujuan; semak keperluan etika universiti dan PDPA
 - [ ] Rintis dengan 5–10 projek pelajar
