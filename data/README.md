@@ -43,14 +43,19 @@ Dimuat turun daripada Zenodo pada 16 Disember 2026. Checksum MD5 setiap fail sep
 | `raw/nasa93/nasa93-dem.arff` | 93 | 27 | `effort` | Bulan-orang (1 bulan = 152 jam), menurut komen dalam fail | `0d0f76ab…5169` |
 | `raw/maxwell/maxwell.arff` | 62 | 27 | `Effort` | Jam-orang ✅ (lihat nota) | `13ea83d5…0fde` |
 | `raw/maxwell/README.txt` | — | — | — | — | `fc325b1f…b9fd` |
-| `raw/china/china.arff` | 499 | 19 | `Effort` (`N_effort`: makna belum disahkan) | Jam-orang ✅ (lihat nota) | `ae9df9c5…2c58` |
+| `raw/china/china.arff` | 499 | 19 | `Effort` (usaha dilaporkan), `N_effort` (usaha dinormalkan; lihat nota) | Jam-orang ✅ (lihat nota) | `ae9df9c5…2c58` |
 
 Nota:
 - Tiada nilai hilang (`?`) dalam mana-mana fail.
 - `nasa93.arff` dan `nasa93-dem.arff` ialah 93 projek yang sama dalam dua format: yang pertama guna pemacu kos COCOMO 81, yang kedua guna pemacu COCOMO II dan menambah `defects` serta `months`.
 - **Unit usaha Maxwell dan China** tidak dinyatakan dalam fail. Unitnya disahkan sebagai jam-orang melalui Azzeh & Nassif (2017), *Analogy-based effort estimation: a new method to discover set of analogies from dataset characteristics*, arXiv:1703.04564, Jadual 1. Nilai dalam jadual itu sepadan tepat dengan fail kita: Maxwell min 583, maks 63694, median 5189.5; China min 26, maks 54620, median 1829. Ini sumber sekunder; sumber primer Maxwell ialah Maxwell, K. D. (2002), *Applied Statistics for Software Managers*, Prentice Hall (belum disemak terus).
 - Semakan dalaman China: `Effort / AFP` = `PDR_AFP` bagi semua 499 rekod (beza ≤ 0.05), median 8.1. Ini konsisten dengan PDR dalam jam per function point.
-- `N_effort` dalam China berbeza daripada `Effort` dan tidak sepadan dengan `PDR_AFP`. Maknanya (mungkin usaha ternormal) belum disahkan, jadi guna `Effort` sebagai sasaran.
+- **`N_effort` dalam China** ialah hampir pasti *Normalised Work Effort* ISBSG: anggaran usaha untuk keseluruhan kitar hayat pembangunan. Bagi projek yang hanya melaporkan sebahagian fasa, nilai ini dianggar; bagi projek kitar hayat penuh atau tidak diketahui, ia sama dengan usaha dilaporkan. Takrifan ini daripada definisi medan ISBSG yang diterbitkan dalam rekod Zenodo *Effort Estimation: Cosmic* (doi:10.5281/zenodo.268482, CC BY 4.0), bukan daripada dokumentasi China sendiri (yang tiada). Bukti bahawa China ikut takrifan yang sama:
+  - Nama lajur mengikut ISBSG (`N_effort`, `NPDR_AFP`, `Resource`).
+  - `N_effort / AFP` = `NPDR_AFP` bagi semua 499 rekod (PDR dinormalkan, ISBSG: usaha dinormalkan / saiz).
+  - `N_effort` ≥ `Effort` bagi 497 daripada 499 rekod; sama tepat bagi 49%; nisbah median 1.075, maksimum 3.7.
+  - `Resource` mengambil nilai 1–4, sepadan dengan *Resource Level* ISBSG (1 = pasukan pembangunan … 4 = pengguna akhir).
+- Pilihan sasaran: guna `Effort` sebagai sasaran utama supaya setanding dengan literatur (cth. statistik dalam Azzeh & Nassif 2017 ialah `Effort`). Guna `N_effort` sebagai analisis sensitiviti, kerana ia lebih setanding antara projek tetapi sebahagiannya ialah anggaran, bukan usaha sebenar.
 - Untuk menggabungkan dengan NASA93: 1 bulan-orang = 152 jam (takrifan COCOMO dalam fail NASA93).
 - Fail NASA93 meminta pengguna mengikut garis panduan penghargaan PROMISE apabila menerbitkan hasil.
 - Checksum penuh: jalankan `sha256sum data/raw/*/*`.
