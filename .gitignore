@@ -39,4 +39,5 @@ desktop.ini
 tools/brand/node_modules/
 tools/brand/package-lock.json
 tests/ui/node_modules/
+tests/ui/out/
 tests/ui/package-lock.json

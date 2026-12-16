@@ -24,6 +24,24 @@
     });
     Object.keys(groups).forEach(syncGroup);
 
+    // ---- Print or save as PDF (report) ----
+    document.querySelectorAll('[data-print]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            window.print();
+        });
+    });
+
+    // Paper is always light: switch the theme while printing, then put it back.
+    var themeBeforePrint = null;
+    window.addEventListener('beforeprint', function () {
+        themeBeforePrint = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', 'light');
+    });
+    window.addEventListener('afterprint', function () {
+        if (themeBeforePrint !== null) document.documentElement.setAttribute('data-theme', themeBeforePrint);
+        themeBeforePrint = null;
+    });
+
     // ---- Download an embedded JSON document ----
     document.querySelectorAll('[data-download]').forEach(function (btn) {
         btn.addEventListener('click', function () {

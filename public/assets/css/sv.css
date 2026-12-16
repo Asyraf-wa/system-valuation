@@ -147,11 +147,112 @@
     overflow: hidden;
 }
 
+/* Print and "Save as PDF" (report.php, F9). app.css already hides the menus and switches to light colours. */
+.sv-print-only {
+    display: none;
+}
 @media print {
-    .page-actions,
-    .sv-cta {
-        display: none;
+    @page {
+        size: A4;
+        margin: 14mm 12mm;
     }
+    .page-actions,
+    .sv-cta,
+    .sv-help,
+    .chart-table,
+    .card-footer {
+        display: none !important;
+    }
+    .sv-print-only {
+        display: block;
+    }
+    /* Paper is always light, whatever the screen theme (sv.js also switches the theme while printing). */
+    :root,
+    :root[data-theme] {
+        color-scheme: light;
+        --background: #ffffff;
+        --card: #ffffff;
+        --surface-2: #faf9fb;
+        --muted: #efecf2;
+        --foreground: #1e1b20;
+        --muted-foreground: #5d5668;
+        --border: #d3cdd9;
+        --line-strong: #b9b1c1;
+        --success: #166534;
+        --warning: #854d0e;
+        --danger: #b91c1c;
+        --info: #1d4ed8;
+        --chart-1: #2a78d6;
+        --chart-2: #eb6834;
+        --chart-3: #1baf7a;
+        --chart-4: #eda100;
+        --chart-5: #e87ba4;
+    }
+    .content {
+        max-width: none;
+        padding: 0;
+        gap: 12px;
+    }
+    html {
+        font-size: 13px;
+    }
+    /* Keep figures side by side on paper; the screen breakpoints would stack them. */
+    .grid-4,
+    .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .grid-main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .grid {
+        gap: 12px;
+    }
+    .card,
+    .alert,
+    tr {
+        break-inside: avoid;
+    }
+    h2,
+    h3 {
+        break-after: avoid;
+    }
+    /* Long tables may break across pages; their header row repeats. */
+    .card:has(.sv-trace) {
+        break-inside: auto;
+    }
+    .table-wrap {
+        overflow: visible;
+    }
+    .sv-trace {
+        font-size: 11px;
+    }
+    .sv-trace th:nth-child(2),
+    .sv-trace td:nth-child(2) {
+        width: 40%;
+    }
+    .sv-trace td:nth-child(3) {
+        overflow-wrap: anywhere;
+    }
+    /* Browsers drop background colours when printing unless asked: the chart is made of them. */
+    .sv-range,
+    .sv-legend,
+    .badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+/* Print header and footer (report.php) */
+.sv-print-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+.sv-print-foot {
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
 }
 
 /* Keep the first checkbox in an accordion clear of the summary (WCAG 2.2 target size). */

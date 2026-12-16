@@ -79,6 +79,12 @@ bin/ui-test.sh
 bin/ui-test.sh lighthouse
 ```
 
+Semakan cetakan laporan (tema terang dan gelap; PDF untuk dilihat dalam `tests/ui/out/`):
+
+```bash
+bin/ui-test.sh print
+```
+
 Format input: lihat contoh dalam [examples/](examples/) dan [docs/Architecture.md](docs/Architecture.md) §3.4. Model dan ketepatannya: [models/README.md](models/README.md), [research/README.md](research/README.md).
 
 ## Rancangan

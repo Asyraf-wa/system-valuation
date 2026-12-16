@@ -7,6 +7,7 @@
 require __DIR__ . '/includes/helpers.php';
 require __DIR__ . '/includes/labels.php';
 
+use SystemValuation\Pricing\PriceRange;
 use SystemValuation\ValidationException;
 use SystemValuation\Value\ValueEstimator;
 
@@ -64,6 +65,11 @@ if ($value) {
 $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
 ?>
 
+<div class="sv-print-only sv-print-head small">
+    <span><span class="strong"><?= e(APP_NAME) ?></span> · <?= e(__('cost strategy')) ?></span>
+    <span><?= e(__('Printed :date', ['date' => date('d/m/Y')])) ?><?= APP_URL !== '' ? ' · ' . e(preg_replace('#^https?://#', '', APP_URL)) : '' ?></span>
+</div>
+
 <div class="page-header">
     <div>
         <div class="row"><h1 class="page-title"><?= e($name) ?></h1>
@@ -81,6 +87,7 @@ if (is_int($m) || is_float($m)) {
     </div>
     <div class="page-actions">
         <a class="btn btn-outline" href="estimate.php?edit=1"><?= icon('pencil') ?> <?= e(__('Edit')) ?></a>
+        <button class="btn btn-outline" type="button" data-print><?= icon('printer') ?> <?= e(__('Print or save as PDF')) ?></button>
         <button class="btn btn-outline" type="button" data-download="estimate-input" data-filename="<?= e($fileName) ?>.json"><?= icon('download') ?> <?= e(__('Download file')) ?></button>
         <button class="btn btn-primary" type="button" data-save-estimate="estimate-input" data-name="<?= e($name) ?>" data-summary="<?= e($summary) ?>" data-done="<?= e(__('Saved in this browser.')) ?>"><?= icon('check') ?> <?= e(__('Save in this browser')) ?></button>
     </div>
@@ -224,6 +231,76 @@ if (($in['size']['method'] ?? '') === 'ucp' && is_array($ucpIn['use_case_list'] 
     </section>
 </div>
 
+<?php
+// Everything the user entered, in plain words, so a printed report stands on its own (F9).
+$rangeOf = static fn (mixed $v, callable $fmt): string => is_array($v) ? $fmt($v['low'] ?? 0) . ' – ' . $fmt($v['high'] ?? 0) : $fmt($v);
+$pctOf = static fn (mixed $v): string => num((float) $v * 100, fmod(round((float) $v * 100, 1), 1.0) == 0.0 ? 0 : 1) . '%';
+$dflt = static fn (string $v): string => __(':value (default)', ['value' => $v]);
+$entered = [];
+$entered[__('How it is built')] = ($categoryLabels[$out['build_category']] ?? $out['build_category']) . ($speed !== '' ? ' (' . $speed . ')' : '');
+$sz = $in['size'][$in['size']['method']] ?? [];
+if ($in['size']['method'] === 'ucp') {
+    $a = $sz['actors'] ?? [];
+    $u = $sz['use_cases'] ?? [];
+    $entered[__('Users and tasks')] = __(':people kinds of people, :systems other systems, :other other links · :short short, :medium medium and :long long tasks', [
+        'people' => (int) ($a['complex'] ?? 0), 'systems' => (int) ($a['simple'] ?? 0), 'other' => (int) ($a['average'] ?? 0),
+        'short' => (int) ($u['simple'] ?? 0), 'medium' => (int) ($u['average'] ?? 0), 'long' => (int) ($u['complex'] ?? 0)]);
+    $entered[__('System and team ratings')] = isset($sz['technical_factors']) || isset($sz['tcf']) ? __('Rated') : $dflt(__('all average'));
+} elseif ($in['size']['method'] === 'fp') {
+    if (isset($sz['unadjusted'])) {
+        $entered[__('Function points')] = num((float) $sz['unadjusted']);
+    } else {
+        $parts = [];
+        foreach (['ilf', 'eif', 'ei', 'eo', 'eq'] as $fn) {
+            $c = array_filter((array) ($sz[$fn] ?? []));
+            if ($c) {
+                $parts[] = strtoupper($fn) . ' ' . implode('/', array_map(fn ($l) => (int) ($c[$l] ?? 0), ['low', 'average', 'high']));
+            }
+        }
+        $entered[__('Function counts (low/average/high)')] = implode(' · ', $parts);
+    }
+} else {
+    $entered[__('Size')] = $out['size']['value'] . ' KLOC';
+}
+$c = $in['cost'] ?? [];
+$entered[__('Hourly rate')] = $rangeOf($c['rate_myr_hour'] ?? 0, fn ($v) => myr((float) $v));
+$entered[__('Overhead')] = isset($c['overhead']) ? $pctOf($c['overhead']) : $dflt('0%');
+if (!empty($c['ai'])) {
+    $ai = $c['ai'];
+    $entered[__('AI tools')] = __(':monthly a month for :months months', ['monthly' => myr((float) ($ai['monthly_subscription_myr'] ?? 0)), 'months' => num((float) ($ai['months'] ?? 0))])
+        . (!empty($ai['token_myr']) ? ', ' . __('plus :tokens usage', ['tokens' => myr((float) $ai['token_myr'])]) : '');
+}
+$benefitTypes = ['revenue' => __('extra income'), 'cost_reduction' => __('lower costs'), 'other' => __('other benefit')];
+foreach ($in['value']['benefits'] ?? [] as $i => $b) {
+    $entered[__('Benefit :n', ['n' => $i + 1])] = ($b['type'] ?? '') === 'time_saving'
+        ? __(':hours hours saved a year, at :rate an hour', ['hours' => $rangeOf($b['hours_per_year'] ?? 0, fn ($v) => num((float) $v)), 'rate' => $rangeOf($b['rate_myr_hour'] ?? 0, fn ($v) => myr((float) $v))])
+        : __(':amount a year (:type)', ['amount' => $rangeOf($b['myr_per_year'] ?? 0, fn ($v) => myr((float) $v)), 'type' => $benefitTypes[$b['type'] ?? ''] ?? (string) ($b['type'] ?? '')]);
+}
+if (isset($in['value'])) {
+    $entered[__('Years of benefit')] = isset($in['value']['years']) ? num((float) $in['value']['years']) : $dflt((string) ValueEstimator::DEFAULT_YEARS);
+    $entered[__('Discount rate')] = isset($in['value']['discount_rate']) ? $pctOf($in['value']['discount_rate']) : $dflt($pctOf(ValueEstimator::DEFAULT_DISCOUNT_RATE));
+}
+$entered[__('Margin')] = isset($in['pricing']['margin']) ? $pctOf($in['pricing']['margin']) : $dflt($pctOf(PriceRange::DEFAULT_MARGIN));
+if (isset($in['value'])) {
+    $vc = $in['pricing']['value_capture'] ?? null;
+    $entered[__('Share of value asked as price')] = $vc !== null ? $rangeOf($vc, $pctOf) : $dflt($rangeOf(PriceRange::DEFAULT_VALUE_CAPTURE, $pctOf));
+}
+$entered[__('Range shown')] = __(':pct% range', ['pct' => $pct]);
+?>
+<section class="card" aria-labelledby="entered-title">
+    <div class="card-header"><div><h2 class="card-title" id="entered-title"><?= e(__('What you entered')) ?></h2>
+        <p class="card-description"><?= e(__('The inputs behind these numbers. "Default" means the tool filled the value in for you.')) ?></p></div></div>
+    <dl class="details card-body">
+        <?php foreach ($entered as $label => $value): ?>
+            <dt><?= e($label) ?></dt><dd><?= e($value) ?></dd>
+        <?php endforeach; ?>
+    </dl>
+</section>
+
+<?php
+/** A trace result in the page's number format: 4 decimals for small fractions, whole numbers otherwise. */
+$traceNum = static fn (mixed $v): string => is_float($v) || is_int($v) ? num((float) $v, is_float($v) && abs($v) < 100 ? 4 : (is_float($v) && abs($v) < 10000 ? 1 : 0)) : (is_scalar($v) ? (string) $v : (string) json_encode($v));
+?>
 <section class="card" aria-labelledby="trace-title">
     <div class="card-header">
         <div>
@@ -239,7 +316,7 @@ if (($in['size']['method'] ?? '') === 'ucp' && is_array($ucpIn['use_case_list'] 
                 <tr>
                     <th scope="row"><code><?= e($t['step']) ?></code></th>
                     <td><?= e($t['formula']) ?><?php if ($t['inputs']): ?><details class="chart-table"><summary><?= e(__('Inputs')) ?></summary><pre class="sv-pre"><?= e(json_encode($t['inputs'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) ?></pre></details><?php endif; ?></td>
-                    <td class="num"><?= e(is_array($t['result']) ? json_encode($t['result']) : (is_float($t['result']) || is_int($t['result']) ? num((float) $t['result'], is_float($t['result']) && abs($t['result']) < 100 ? 4 : 0) : (string) $t['result'])) ?></td>
+                    <td class="num"><?= is_array($t['result']) ? implode('<br>', array_map(fn ($k, $v) => '<span class="muted">' . e((string) $k) . '</span> ' . e($traceNum($v)), array_keys($t['result']), $t['result'])) : e($traceNum($t['result'])) ?></td>
                     <td class="small"><?= e((string) ($t['source'] ?? '')) ?></td>
                 </tr>
             <?php endforeach; ?>
@@ -256,6 +333,10 @@ if (($in['size']['method'] ?? '') === 'ucp' && is_array($ucpIn['use_case_list'] 
         <p><?= e(disclaimer_text()) ?></p>
     </div>
 </div>
+
+<p class="sv-print-only sv-print-foot small muted"><?= e(__('Made with :app (:url), an open-source tool. Model :model, seed :seed: the same input gives the same numbers.', [
+    'app' => APP_NAME, 'url' => APP_URL !== '' ? preg_replace('#^https?://#', '', APP_URL) : preg_replace('#^https?://#', '', REPO_URL),
+    'model' => $out['model']['id'] . '@' . $out['model']['version'], 'seed' => (string) $out['seed']])) ?></p>
 
 <section class="card card-body sv-cta">
     <div>

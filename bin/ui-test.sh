@@ -3,6 +3,7 @@
 #   bin/ui-test.sh            accessibility (axe-core, WCAG 2.2 AA) for every page, theme, accent and width
 #   bin/ui-test.sh quick      same, default accent only
 #   bin/ui-test.sh lighthouse performance, accessibility, best practices, SEO (budget: mobile ≥ 90, desktop ≥ 95)
+#   bin/ui-test.sh print      report print layout (F9); PDFs in tests/ui/out/
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -28,5 +29,6 @@ case "$what" in
   all)        browser a11y.mjs ;;
   quick)      browser a11y.mjs --quick ;;
   lighthouse) browser lighthouse.mjs "" "[ -d node_modules/lighthouse ] || npm install --silent --no-audit --no-fund --no-save lighthouse@12.2.1" ;;
-  *) echo "Usage: bin/ui-test.sh [all|quick|lighthouse]"; exit 1 ;;
+  print)      browser print.mjs ;;
+  *) echo "Usage: bin/ui-test.sh [all|quick|lighthouse|print]"; exit 1 ;;
 esac

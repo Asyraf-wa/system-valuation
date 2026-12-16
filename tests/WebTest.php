@@ -111,7 +111,7 @@ return [
         assert_same('report.php', $ok['headers']['location'] ?? '');
         $report = $c->request('GET', 'report.php');
         assert_no_php_error($report['body'], 'report');
-        foreach (['Ujian', 'Harga cadangan', 'Cara ia dikira', 'Ringkasnya', 'Kos membina sistem ini kira-kira', 'Cara membaca carta ini', 'size.ucp.total', 'ucp-karner'] as $needle) {
+        foreach (['Ujian', 'Harga cadangan', 'Cara ia dikira', 'Ringkasnya', 'Kos membina sistem ini kira-kira', 'Cara membaca carta ini', 'Cetak atau simpan PDF', 'sv-print-head', 'Dibuat dengan Costra', 'Apa yang anda masukkan', 'Kadar sejam', 'size.ucp.total', 'ucp-karner'] as $needle) {
             assert_true(str_contains($report['body'], $needle), "report shows $needle");
         }
         assert_true(str_contains($report['body'], 'id="estimate-input"'), 'input embedded for download');

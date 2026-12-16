@@ -52,7 +52,7 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Web: borang sumbangan (F15) + ujian hujung ke hujung
 - [x] Nama aplikasi: Costra (*cost strategy*). Logo, ikon dan imej pratonton pautan dijana dengan `bin/brand.sh` (Docker), menggunakan tanda CTP-Theme
 - [x] Ujian axe-core (336 semakan, 0 isu) dan Lighthouse (prestasi 99 mudah alih, 100 desktop; lain-lain 100): `bin/ui-test.sh`
-- [ ] Laporan PDF (F9): buat masa ini guna cetak pelayar
+- [x] Laporan PDF (F9): butang "Cetak atau simpan PDF" dengan gaya cetak A4 (pengepala, kaki dengan versi model dan benih) dan kad "Apa yang anda masukkan" supaya cetakan lengkap dengan semua input, diuji dengan `bin/ui-test.sh print`
 
 ## Fasa 3: Penilaian
 - [x] Skrip `research/`: kalibrasi, pengesahan silang (`calibrate.py`, `crosscheck.py`); penilaian data tempatan (`evaluate.py`, diuji dengan data rekaan)
