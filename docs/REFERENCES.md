@@ -14,7 +14,12 @@ Rujukan untuk [PROPOSAL.md](PROPOSAL.md). Nombor dalam kurungan [n] dalam propos
 8. ✅ Kitchenham, B. et al. (2001). What accuracy statistics really measure. *IEE Proc. Software*. doi:10.1049/ip-sen:20010506
 9. ✅ scc (Sloc, Cloc and Code). https://github.com/boyter/scc. README menyokong anggaran COCOMO dan LOCOMO.
 10. ✅ Wheeler, D. A. SLOCCount. https://dwheeler.com/sloccount/
-11. ⚠️ Repositori PROMISE: dataset Desharnais, NASA93, Maxwell, China. NASA93 disahkan di Zenodo (rekod 268419). Bilangan rekod dan atribut bagi Desharnais, Maxwell dan China berbeza antara sumber, jadi perlu disemak semasa memuat turun. Tesis asal Desharnais (1989) ❌ tidak dapat disahkan.
+11. ⚠️ Repositori PROMISE (kini di Zenodo, komuniti SEACRAFT): dataset Desharnais, NASA93, Maxwell, China. Butiran lesen dan fail: [data/README.md](../data/README.md).
+    - ✅ NASA93: Tim Menzies. Zenodo. doi:10.5281/zenodo.268419. CC BY 4.0.
+    - ✅ Maxwell: Yanfu Li. *Effort Estimation: Maxwell*. Zenodo. doi:10.5281/zenodo.268461. CC BY 4.0.
+    - ✅ China: Fang Hon Yun. *China: Effort Estimation Dataset*. Zenodo. doi:10.5281/zenodo.268446. CC BY 4.0.
+    - ⚠️ Desharnais: tiada rekod Zenodo ditemui; sumber dan lesen belum disahkan. Tesis asal Desharnais (1989) ❌ tidak dapat disahkan.
+    - Bilangan rekod dan atribut berbeza antara sumber sekunder, jadi perlu disemak semasa memuat turun.
 12. ✅ ISBSG Development & Enhancement Repository. https://www.isbsg.org/product/data-subscription/. Harga tidak tersenarai.
 13. ✅ Peng, S. et al. (2023). The impact of AI on developer productivity: Evidence from GitHub Copilot. arXiv:2302.06590
 14. ✅ Becker, J. et al. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. arXiv:2507.09089
