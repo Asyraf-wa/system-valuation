@@ -43,6 +43,32 @@ return [
         ], new Trace(), $w));
         assert_true(count($e->errors) >= 4, 'expected at least 4 errors, got ' . count($e->errors));
     },
+    'UCP factors by code or name equal the list form' => function (): void {
+        $w = [];
+        $list = UseCasePoints::calculate(['actors' => [], 'use_cases' => ['average' => 2],
+            'technical_factors' => [5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5, 0, 2],
+            'environmental_factors' => [4, 1, 5, 2, 3, 4, 0, 5]], new Trace(), $w);
+        $keyed = UseCasePoints::calculate(['actors' => [], 'use_cases' => ['average' => 2],
+            'technical_factors' => ['T1' => 5, 'T2' => 4, 'T3' => 3, 'T4' => 2, 'T5' => 1, 'T6' => 0, 'T7' => 1, 'T8' => 2, 'T9' => 3, 'T10' => 4, 'T11' => 5, 'T12' => 0, 'T13' => 2],
+            'environmental_factors' => ['familiar_with_process' => 4, 'application_experience' => 1, 'object_oriented_experience' => 5,
+                'lead_analyst_capability' => 2, 'motivation' => 3, 'stable_requirements' => 4, 'part_time_staff' => 0, 'difficult_language' => 5]], new Trace(), $w);
+        assert_near($list, $keyed);
+        assert_same([], $w);
+    },
+    'UCP partial factor object warns and defaults the rest to 3' => function (): void {
+        $w = [];
+        $ucp = UseCasePoints::calculate(['actors' => [], 'use_cases' => ['simple' => 2],
+            'technical_factors' => ['T1' => 5], 'ecf' => 1.0], new Trace(), $w);
+        assert_near(10 * (0.6 + 0.01 * (14 * 3 + 2 * 2)), $ucp);
+        assert_same(['ratings_partial_default'], warning_codes($w));
+    },
+    'UCP direct TCF/ECF and their validation' => function (): void {
+        $w = [];
+        assert_near(10 * 1.1 * 0.9, UseCasePoints::calculate(['actors' => [], 'use_cases' => ['average' => 1], 'tcf' => 1.1, 'ecf' => 0.9], new Trace(), $w));
+        assert_throws(ValidationException::class, fn () => UseCasePoints::calculate(['actors' => [], 'use_cases' => ['average' => 1], 'tcf' => 2.0], new Trace(), $w), 'tcf');
+        assert_throws(ValidationException::class, fn () => UseCasePoints::calculate(['actors' => [], 'use_cases' => ['average' => 1], 'tcf' => 1.0, 'technical_factors' => array_fill(0, 13, 3)], new Trace(), $w), 'not both');
+        assert_throws(ValidationException::class, fn () => UseCasePoints::calculate(['actors' => [], 'use_cases' => ['average' => 1], 'technical_factors' => ['T99' => 1]], new Trace(), $w), 'not a known factor');
+    },
     'FP uses IFPUG weights' => function (): void {
         $fp = FunctionPoints::calculate([
             'ilf' => ['low' => 1, 'average' => 1, 'high' => 1],   // 32

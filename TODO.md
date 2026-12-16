@@ -39,7 +39,8 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] CLI `bin/valuate` + ujian kontrak JSON (F11), output teks BM/EN
 - [x] Import output scc (F4)
 - [x] Ujian silang PHP ↔ Python; lulus pada PHP 8.1 dan 8.3
-- [ ] Uji formula UCP dengan contoh kiraan dalam laporan asal Karner (salinan SlideShare)
+- [x] Uji formula UCP: laporan asal Karner tidak dapat diakses; pemberat diuji dengan 71 projek Silhavy (UAW, UUCW, UCP sepadan semua) dan disemak dengan Nassif et al.; percanggahan dalam draf Cohn direkod
+- [ ] (Pilihan) Dapatkan salinan sah laporan Karner (cth. melalui perpustakaan) untuk menyemak contoh kiraan asal
 - [x] Sahkan dan muat turun data UCP Silhavy (CC BY 4.0). Tidak sesuai untuk kalibrasi (usaha tidak berkorelasi dengan UCP); digunakan sebagai bukti luaran dalam `ucp-karner` v0.1.1
 - [ ] Cari data UCP lain dengan julat usaha yang lebih luas untuk kalibrasi; jika tiada, kalibrasi dengan data tempatan (Fasa 3)
 - [ ] **(Anda)** Putuskan lesen CTP-Theme (menghalang UI web)

@@ -19,6 +19,10 @@ final class Warnings
             'en' => ':field not given: every factor rated 3 (average)',
             'ms' => ':field tidak diberi: setiap faktor dinilai 3 (purata)',
         ],
+        'ratings_partial_default' => [
+            'en' => ':field: no rating for :factors, rated 3 (average)',
+            'ms' => ':field: tiada penilaian untuk :factors, dinilai 3 (purata)',
+        ],
         'loc_after_code' => [
             'en' => 'LOC-based estimates describe a finished system; they are not suitable for quoting before the code exists',
             'ms' => 'Anggaran berasaskan LOC menggambarkan sistem yang sudah siap; ia tidak sesuai untuk sebut harga sebelum kod wujud',
