@@ -4,7 +4,7 @@
 
 Draf ini untuk dipindahkan ke borang dalam talian. Setiap soalan dipetakan kepada medan dalam [kamus data](../../data/local/DICTIONARY.md) (dalam kurungan). Anggaran masa menjawab: 15–20 minit bagi setiap projek.
 
-> **Sebelum menggunakan platform borang:** jika borang atau datanya disimpan di luar Malaysia (kebanyakan platform awan), semak syarat pemindahan data rentas sempadan PDPA dan dasar universiti. Lihat [ETHICS-PDPA.md](ETHICS-PDPA.md).
+> **Platform borang:** mana-mana platform biasa sesuai (cth. Google Forms). Jangan jadikan log masuk wajib, supaya borang tidak merekod emel secara automatik. Lihat [ETHICS-PDPA.md](ETHICS-PDPA.md).
 
 ---
 
@@ -12,7 +12,7 @@ Draf ini untuk dipindahkan ke borang dalam talian. Setiap soalan dipetakan kepad
 
 Paparkan [lembaran maklumat dan borang persetujuan](CONSENT.md) dahulu.
 
-**A1.** Saya telah membaca lembaran maklumat dan bersetuju untuk menyertai kajian ini. *(Ya / Tidak. "Tidak" menamatkan borang.)*
+**A1.** Saya telah membaca lembaran maklumat dan bersetuju untuk menyertai. *(Ya / Tidak. "Tidak" menamatkan borang.)*
 
 **A2.** Saya bersetuju data projek saya, selepas dianonimkan, diterbitkan sebagai dataset terbuka di bawah lesen CC BY 4.0. *(Ya / Tidak. "Tidak" bermakna data hanya digunakan untuk analisis agregat dan tidak diterbitkan baris demi baris.)*
 

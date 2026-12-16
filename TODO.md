@@ -4,8 +4,9 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 
 ## Fasa 0: Keputusan awal
 - [x] Pilih lesen: Apache-2.0 (kod), CC BY 4.0 (dokumen, model, dataset sendiri)
-- [ ] Semak dasar IP universiti (repo GitHub sudah awam)
-- [ ] Lengkapkan CITATION.cff (nama penuh, ORCID, afiliasi)
+- [x] Projek peribadi, bukan projek universiti: tiada kelulusan etika atau nasihat undang-undang institusi diperlukan
+- [ ] (Pilihan) Semak klausa IP dalam kontrak pekerjaan anda, kerana sesetengah kontrak meliputi kerja di luar waktu pejabat
+- [ ] Lengkapkan CITATION.cff (nama penuh, ORCID)
 - [ ] Tentukan status lesen CTP-Theme untuk digunakan dalam repo sumber terbuka ini
 - [ ] Sahkan pilihan: localStorage tanpa log masuk untuk MVP
 - [x] Tambah bahagian "Batasan" dalam PROPOSAL.md
@@ -21,9 +22,7 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Draf lembaran maklumat dan borang persetujuan (`docs/data-collection/CONSENT.md`)
 - [x] Senarai semak etika, PDPA dan prosedur anonimisasi (`docs/data-collection/ETHICS-PDPA.md`)
 - [x] Rancangan rintis dan pengumpulan (`docs/data-collection/PILOT.md`)
-- [ ] **(Anda)** Isi ruang `[…]` dalam CONSENT.md (nama, emel, storan, tempoh simpanan, tarikh)
-- [ ] **(Anda)** Dapatkan nasihat pejabat undang-undang universiti: adakah PDPA terpakai, dan platform borang mana yang dibenarkan
-- [ ] **(Anda)** Mohon dan dapatkan kelulusan jawatankuasa etika
+- [ ] **(Anda)** Isi tiga ruang dalam CONSENT.md: nama, emel, tarikh penerbitan dataset
 - [ ] **(Anda)** Bina borang dalam talian daripada SURVEY.md
 - [ ] **(Anda)** Rintis dengan 5–10 projek; kemas kini soal selidik ke v0.2
 - [ ] **(Anda)** Kumpul data (sasaran ≥ 50 projek, ≥ 10 bagi setiap kategori pembinaan)
@@ -42,7 +41,8 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Uji formula UCP: laporan asal Karner tidak dapat diakses; pemberat diuji dengan 71 projek Silhavy (UAW, UUCW, UCP sepadan semua) dan disemak dengan Nassif et al.; percanggahan dalam draf Cohn direkod
 - [ ] (Pilihan) Dapatkan salinan sah laporan Karner (cth. melalui perpustakaan) untuk menyemak contoh kiraan asal
 - [x] Sahkan dan muat turun data UCP Silhavy (CC BY 4.0). Tidak sesuai untuk kalibrasi (usaha tidak berkorelasi dengan UCP); digunakan sebagai bukti luaran dalam `ucp-karner` v0.1.1
-- [ ] Cari data UCP lain dengan julat usaha yang lebih luas untuk kalibrasi; jika tiada, kalibrasi dengan data tempatan (Fasa 3)
+- [x] Cari data UCP lain untuk kalibrasi (16 Disember 2026): tiada set data awam berlesen selain Silhavy. Lihat `data/README.md`
+- [ ] (Pilihan) Emel Nassif atau Azzeh untuk meminta data UCP mereka (110 projek); jika tiada, kalibrasi UCP dengan data tempatan (Fasa 3)
 - [ ] **(Anda)** Putuskan lesen CTP-Theme (menghalang UI web)
 - [ ] Rangka UI web daripada CTP-Theme (`bin/new-project.sh`)
 - [ ] Web: wizard dan laporan (F1, F9), BM/EN (F10)

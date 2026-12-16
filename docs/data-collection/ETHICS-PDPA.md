@@ -1,16 +1,16 @@
 # Etika, PDPA dan anonimisasi
 
-*v0.1 · 16 Disember 2026 · Ini panduan kerja, bukan nasihat undang-undang. Sahkan dengan jawatankuasa etika dan pejabat undang-undang universiti.*
+*v0.2 · 16 Disember 2026 · Ini panduan kerja, bukan nasihat undang-undang.*
 
-## 1. Kelulusan etika
+## 1. Konteks: projek peribadi
 
-Data dikumpul daripada manusia tentang kerja mereka, jadi kebanyakan universiti mensyaratkan kelulusan jawatankuasa etika penyelidikan **sebelum** rintis bermula.
+system-valuation ialah projek sumber terbuka peribadi, bukan projek universiti. Jadi tiada jawatankuasa etika atau pejabat undang-undang institusi yang perlu meluluskannya. Amalan dalam dokumen ini dipilih supaya ringan tetapi tetap melindungi peserta:
 
-- [ ] Kenal pasti jawatankuasa etika universiti dan borang permohonannya
-- [ ] Sediakan: [soal selidik](SURVEY.md), [lembaran maklumat dan borang persetujuan](CONSENT.md), dokumen ini (pelan pengurusan data)
-- [ ] Nyatakan kategori risiko: kajian berisiko rendah, tiada data sensitif peribadi, tiada peserta bawah umur, tetapi ada **maklumat komersial**
-- [ ] Jika pelajar sendiri menjadi peserta: nyatakan cara mengelak tekanan (cth. penyertaan tiada kaitan dengan markah; dijemput oleh orang selain pensyarah kursus)
-- [ ] Dapatkan nombor kelulusan dan masukkan ke dalam CONSENT.md
+- Penyertaan sukarela, dengan [lembaran maklumat dan persetujuan](CONSENT.md) yang jelas.
+- **Tiada data peribadi wajib.** Satu-satunya data peribadi ialah emel pilihan untuk susulan.
+- Data dianonimkan sebelum diterbitkan (§3).
+- **Pelajar sendiri sebagai peserta:** nyatakan bahawa penyertaan tiada kaitan dengan markah atau kursus, dan jangan jemput mereka secara individu dalam kelas.
+- **Jika kemudian mahu terbit paper:** sesetengah jurnal dan persidangan bertanya tentang kelulusan etika untuk kajian yang melibatkan manusia. Simpan rekod persetujuan dan prosedur ini; ia biasanya mencukupi untuk menerangkan amalan, tetapi semak syarat jurnal sasaran lebih awal.
 
 ## 2. PDPA 2010 (Akta 709)
 
@@ -19,19 +19,18 @@ Data dikumpul daripada manusia tentang kerja mereka, jadi kebanyakan universiti 
 | Perkara | Ringkasan | Status |
 |---|---|---|
 | Skop | Akta terpakai kepada pemprosesan data peribadi berkaitan **transaksi komersial** (seksyen 2). | ⚠️ Daripada ringkasan firma guaman; teks Akta terkini belum dibaca |
-| Kerajaan | Akta tidak terpakai kepada Kerajaan Persekutuan dan Kerajaan Negeri (seksyen 3(1)). Sama ada sesebuah universiti awam termasuk di sini **tidak jelas**. | ⚠️ Perlu nasihat pejabat undang-undang universiti |
 | Pengecualian penyelidikan | Seksyen 45 memberi pengecualian terhad untuk penyediaan statistik atau penyelidikan, jika itu satu-satunya tujuan dan hasilnya tidak mengenal pasti subjek data. | ⚠️ Daripada ringkasan sekunder |
 | Pindaan 2024 | Akta Perlindungan Data Peribadi (Pindaan) 2024 (Akta A1727) berkuat kuasa berperingkat: 1 Januari 2025, 1 April 2025 dan 1 Jun 2025. Antaranya: kewajipan keselamatan terus kepada pemproses data, penalti lebih tinggi, pemansuhan senarai putih pemindahan rentas sempadan, pegawai perlindungan data (DPO) wajib, dan hak kemudahalihan data. | ⚠️ Daripada laporan firma guaman; teks Akta A1727 belum dibaca |
 
 ### Pendirian kerja
 
-Walaupun PDPA mungkin tidak terpakai sepenuhnya kepada penyelidikan universiti, kita **patuh seolah-olah ia terpakai**. Ini amalan yang lebih selamat dan mudah dipertahankan.
+Projek ini percuma dan bukan komersial, jadi PDPA mungkin tidak terpakai sepenuhnya. Walau bagaimanapun, kita **patuh seolah-olah ia terpakai**, kerana kosnya kecil: data peribadi hampir tiada. Cara paling mudah untuk mengelak isu PDPA ialah **tidak mengumpul emel langsung**; jika emel dikumpul, amalan di bawah terpakai.
 
 - **Notis dan pilihan:** lembaran maklumat menerangkan tujuan, data yang dikumpul, penerbitan dan hak menarik diri.
 - **Data minimum:** satu-satunya data peribadi ialah emel pilihan (`contact_email`). Tiada nama, IC atau telefon.
-- **Keselamatan:** data mentah hanya di storan yang diluluskan universiti dan dalam `data/private/` (tidak pernah di-commit; diabaikan oleh `.gitignore`).
+- **Keselamatan:** data mentah hanya dalam akaun peribadi penyelidik yang dilindungi kata laluan dan pengesahan dua faktor, dan dalam `data/private/` (tidak pernah di-commit; diabaikan oleh `.gitignore`).
 - **Penyimpanan:** data mentah dimusnahkan mengikut tempoh dalam CONSENT.md.
-- **Pemindahan rentas sempadan:** jika platform borang menyimpan data di luar Malaysia, semak dasar universiti dan syarat PDPA terkini sebelum digunakan.
+- **Pemindahan rentas sempadan:** jika platform borang menyimpan data di luar Malaysia, nyatakannya dalam lembaran maklumat. Jika emel tidak dikumpul, perkara ini tidak menjadi isu.
 - **Akses dan pembetulan:** peserta boleh meminta salinan atau pembetulan data mereka melalui emel penyelidik.
 
 ## 3. Prosedur anonimisasi
@@ -44,7 +43,7 @@ Dibuat oleh penyelidik sebelum mana-mana baris dipindah dari `data/private/` ke 
 4. **Bundarkan:** semua nilai wang dan `effort_hours` kepada 2 angka bererti.
 5. **Semak keunikan:** untuk gabungan `domain` + `client_type` + `platform` + `year_end`, pastikan setiap gabungan muncul sekurang-kurangnya **3 kali** (k-anonimiti, k = 3). Jika tidak, gabungkan kategori (cth. `domain` → `other`, `year_end` → julat 2 tahun).
 6. **Semak teks bebas:** baca `notes` dan `ai_tools` secara manual; buang nama syarikat, pelanggan, orang dan lokasi khusus.
-7. **Semakan kedua:** orang kedua dalam pasukan menyemak langkah 2–6 sebelum commit.
+7. **Semakan kedua:** ulang langkah 2–6 sekurang-kurangnya sehari kemudian, atau minta rakan menyemak, sebelum commit.
 8. **Rekod:** catat tarikh, versi dataset dan penyemak dalam `data/local/CHANGELOG.md`.
 
 ## 4. Perjanjian kerahsiaan (NDA)
