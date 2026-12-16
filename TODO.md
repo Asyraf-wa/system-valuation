@@ -8,7 +8,7 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [ ] (Pilihan) Semak klausa IP dalam kontrak pekerjaan anda, kerana sesetengah kontrak meliputi kerja di luar waktu pejabat
 - [ ] Lengkapkan CITATION.cff (nama penuh, ORCID)
 - [x] Lesen CTP-Theme: MIT (16 Disember 2026)
-- [ ] (Pilihan) Tambah fail LICENSE (MIT) dalam repo CTP-Theme sendiri, supaya sepadan dengan rekod di sini
+- [x] Fail LICENSE (MIT) ditambah dalam repo CTP-Theme (commit 5b85c90)
 - [x] Sahkan pilihan: localStorage tanpa log masuk untuk MVP
 - [x] Tambah bahagian "Batasan" dalam PROPOSAL.md
 
