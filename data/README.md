@@ -8,7 +8,7 @@ Folder ini menyimpan dataset untuk kalibrasi dan penilaian model. Belum ada data
 |---|---|---|
 | `raw/` | Dataset pihak ketiga, disimpan tanpa diubah | Lesen asal masing-masing (jadual di bawah) |
 | `local/` | Dataset projek Malaysia yang dikumpul oleh projek ini, **sudah dianonimkan** | CC BY 4.0 |
-| `private/` | Data mentah sebelum dianonimkan, data berlesen berbayar (ISBSG) | **Tidak di-commit** (diabaikan oleh `.gitignore`) |
+| `private/` | Data mentah sebelum dianonimkan (`private/contributions/`: sumbangan daripada borang web; `private/export/`: hasil `bin/export-contributions`), data berlesen berbayar (ISBSG) | **Tidak di-commit** (diabaikan oleh `.gitignore`) |
 
 ## Dataset pihak ketiga (`raw/`)
 

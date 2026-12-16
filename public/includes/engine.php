@@ -76,12 +76,52 @@ function disclaimer_text(): string
  * Save a validated contribution as one JSON file. Returns the reference id the contributor
  * keeps to withdraw it later (no email is collected, so this id is the only link).
  */
+/** Creates a private folder that Apache refuses to serve, even if it ends up under the web root by mistake. */
+function private_dir(string $dir): string
+{
+    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+        throw new RuntimeException('Cannot create a private folder');
+    }
+    if (!is_file("$dir/.htaccess")) {
+        @file_put_contents("$dir/.htaccess", "Require all denied\n");
+    }
+    return $dir;
+}
+
+/**
+ * Spam guard: true if this connection may save another contribution now, and counts it.
+ * Stores only a keyed hash of the IP address and the day (the key is a random secret in the
+ * contributions folder), with the times of saves in the last hour. Files older than a day are deleted.
+ */
+function contribution_slot(): bool
+{
+    $dir = private_dir(CONTRIBUTIONS_DIR . '/.ratelimit');
+    $saltFile = CONTRIBUTIONS_DIR . '/.salt';
+    if (!is_file($saltFile)) {
+        file_put_contents($saltFile, bin2hex(random_bytes(32)), LOCK_EX);
+        @chmod($saltFile, 0600);
+    }
+    $now = time();
+    foreach (glob("$dir/*.json") ?: [] as $old) {
+        if (filemtime($old) < $now - 86400) {
+            @unlink($old);
+        }
+    }
+    $key = hash_hmac('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . date('Ymd'), trim((string) file_get_contents($saltFile)));
+    $file = "$dir/$key.json";
+    $times = is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
+    $times = array_values(array_filter($times, static fn ($t): bool => is_int($t) && $t > $now - 3600));
+    if (count($times) >= CONTRIBUTION_RATE_LIMIT) {
+        return false;
+    }
+    $times[] = $now;
+    file_put_contents($file, json_encode($times), LOCK_EX);
+    return true;
+}
+
 function save_contribution(array $result, ?array $estimateInput): string
 {
-    $dir = CONTRIBUTIONS_DIR;
-    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
-        throw new RuntimeException('Cannot create the contributions folder');
-    }
+    $dir = private_dir(CONTRIBUTIONS_DIR);
     $id = 'C-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
     $doc = [
         'schema' => ContributionSchema::VERSION,

@@ -8,8 +8,9 @@ const APP_WORDMARK = 'COSTRA';
 const APP_VERSION = '0.1.0';
 const APP_DESCRIPTION = 'Estimate the cost, value and price range of a software system, with the evidence behind every number.';
 
-// Full public URL without a trailing slash. Leave empty to work it out from the request.
-const APP_URL = '';
+// Full public URL without a trailing slash, e.g. https://costra.example.my. Set it on the server with the
+// environment variable SV_APP_URL. Empty: worked out from the request.
+define('APP_URL', rtrim((string) getenv('SV_APP_URL'), '/'));
 
 // true: show error details on the 500 page. Always false in production.
 const APP_DEBUG = false;
@@ -60,4 +61,6 @@ define('PROJECT_ROOT', dirname(__DIR__, 2));
 
 // Contributed projects are saved here as JSON files. Keep it outside the web root and out of git
 // (data/private/ is in .gitignore). Override with the SV_CONTRIBUTIONS_DIR environment variable.
+// Saved contributions per connection per hour (spam guard). The IP address is never stored: see contribution_slot().
+define('CONTRIBUTION_RATE_LIMIT', (int) (getenv('SV_RATE_LIMIT') ?: 5));
 define('CONTRIBUTIONS_DIR', getenv('SV_CONTRIBUTIONS_DIR') ?: PROJECT_ROOT . '/data/private/contributions');

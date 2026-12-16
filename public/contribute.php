@@ -26,11 +26,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($result['errors'] as $field => $err) {
         $errors[$field] = error_text($err['code'], $err['params'] ?? []);
     }
-    if (!$errors) {
+    if (!$errors && !contribution_slot()) {
+        flash(__('Too many contributions from this connection. Please try again in an hour.'), 'error');
+    } elseif (!$errors) {
         $_SESSION['contribution_reference'] = save_contribution($result, ($_POST['attach_estimate'] ?? '') === '1' ? current_input() : null);
         redirect('contribute.php');
+    } else {
+        flash(__('Please fix the highlighted fields.'), 'error');
     }
-    flash(__('Please fix the highlighted fields.'), 'error');
 } elseif (isset($_GET['from_estimate']) && ($in = current_input())) {
     // Start the size fields from the last estimate (the contributor corrects them to the real figures).
     $size = $in['size'] ?? [];

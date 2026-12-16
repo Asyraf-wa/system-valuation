@@ -15,6 +15,7 @@ Fasa 2 sedang berjalan: enjin, model sementara, CLI dan UI web (BM/EN) sudah ada
 - [docs/PRD.md](docs/PRD.md): keperluan produk dan skop MVP
 - [docs/Architecture.md](docs/Architecture.md): seni bina dan keputusan teknikal
 - [docs/design.md](docs/design.md): sistem reka bentuk UI (daripada CTP-Theme)
+- [docs/DEPLOY.md](docs/DEPLOY.md): menghoskan Costra, sandaran dan eksport sumbangan
 - [AGENTS.md](AGENTS.md): panduan untuk agen AI dan penyumbang
 - [TODO.md](TODO.md): senarai kerja ikut fasa
 - [data/README.md](data/README.md): sumber, lesen dan peraturan dataset
@@ -35,6 +36,8 @@ Atau dengan PHP sendiri:
 ```bash
 php -S localhost:8160 -t public public/router.php
 ```
+
+Untuk menghoskan Costra dan mengeksport sumbangan bagi dataset terbuka: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 Logo, ikon dan imej pratonton pautan dijana semula dengan `bin/brand.sh` (Docker, imej Playwright; tiada pemasangan).
 

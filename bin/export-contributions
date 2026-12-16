@@ -1,0 +1,144 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Usage: bin/export-contributions [--dir DIR] [--out-dir DIR] [--raw]
+//
+// Reads the contributions saved by the web form (default data/private/contributions, or
+// $SV_CONTRIBUTIONS_DIR) and writes, in data/private/export/ (never committed):
+//   projects-YYYYMMDD.csv  anonymised rows in data/local/template.csv order, for the open dataset
+//   review-YYYYMMDD.md     what was generalised or withheld, free text to check, review checklist
+//   all-raw-YYYYMMDD.csv   with --raw: every contribution, unrounded, for private analysis only
+//   id-map.json            reference -> project ID, so IDs stay the same in later exports
+// It never writes to data/local/: copy the CSV there yourself after the manual review
+// (docs/data-collection/ETHICS-PDPA.md §3, steps 6–8).
+
+require dirname(__DIR__) . '/src/autoload.php';
+
+use SystemValuation\Contribution\Anonymiser;
+use SystemValuation\Contribution\ContributionSchema;
+use SystemValuation\Contribution\ContributionValidator;
+
+$root = dirname(__DIR__);
+$opts = ['dir' => getenv('SV_CONTRIBUTIONS_DIR') ?: $root . '/data/private/contributions', 'out-dir' => $root . '/data/private/export', 'raw' => false];
+$args = array_slice($argv, 1);
+for ($i = 0; $i < count($args); $i++) {
+    $a = $args[$i];
+    if ($a === '--raw') {
+        $opts['raw'] = true;
+    } elseif ($a === '--dir' || $a === '--out-dir') {
+        $opts[substr($a, 2)] = $args[++$i] ?? '';
+    } else {
+        fwrite(STDERR, "Usage: bin/export-contributions [--dir DIR] [--out-dir DIR] [--raw]\n");
+        exit($a === '-h' || $a === '--help' ? 0 : 2);
+    }
+}
+
+if (!is_dir($opts['dir'])) {
+    fwrite(STDERR, "No contributions folder: {$opts['dir']}\n");
+    exit(1);
+}
+
+$contributions = [];
+$skipped = [];
+foreach (glob($opts['dir'] . '/C-*.json') ?: [] as $file) {
+    $doc = json_decode((string) file_get_contents($file), true);
+    if (!is_array($doc) || ($doc['schema'] ?? null) !== ContributionSchema::VERSION || !isset($doc['reference'], $doc['record'], $doc['consent'])) {
+        $skipped[] = basename($file);
+        continue;
+    }
+    $contributions[] = $doc;
+}
+usort($contributions, static fn (array $a, array $b): int => strcmp($a['reference'], $b['reference']));
+
+$out = $opts['out-dir'];
+if (!is_dir($out) && !mkdir($out, 0700, true) && !is_dir($out)) {
+    fwrite(STDERR, "Cannot create $out\n");
+    exit(1);
+}
+
+$saltFile = "$out/.salt";
+if (!is_file($saltFile)) {
+    file_put_contents($saltFile, bin2hex(random_bytes(32)));
+    @chmod($saltFile, 0600);
+}
+$mapFile = "$out/id-map.json";
+$idMap = is_file($mapFile) ? (json_decode((string) file_get_contents($mapFile), true) ?: []) : [];
+
+$result = Anonymiser::anonymise($contributions, $idMap, trim((string) file_get_contents($saltFile)));
+$report = $result['report'];
+$stamp = date('Ymd');
+
+$writeCsv = static function (string $path, array $header, array $rows): void {
+    $h = fopen($path, 'w');
+    fputcsv($h, $header, ',', '"', '');
+    foreach ($rows as $row) {
+        fputcsv($h, array_map(static fn ($v) => $v === null ? '' : (string) $v, array_values($row)), ',', '"', '');
+    }
+    fclose($h);
+    @chmod($path, 0600);
+};
+
+$header = array_keys(ContributionValidator::toTemplateRow([], 0));
+$csv = "$out/projects-$stamp.csv";
+$writeCsv($csv, $header, $result['rows']);
+file_put_contents($mapFile, json_encode($result['id_map'], JSON_PRETTY_PRINT) . "\n");
+@chmod($mapFile, 0600);
+
+if ($opts['raw']) {
+    $raw = array_map(static fn (array $c): array => ['reference' => $c['reference'], 'consent_open_publish' => ($c['consent']['consent_open_publish'] ?? false) ? 'yes' : 'no']
+        + ContributionValidator::toTemplateRow($c['record'], (int) ($c['submitted_year'] ?? 0)), $contributions);
+    $writeCsv("$out/all-raw-$stamp.csv", ['reference', 'consent_open_publish', ...$header], $raw);
+}
+
+// Review report (Markdown, stays private: it quotes the free text).
+$byId = array_column($result['rows'], null, 'project_id');
+$md = ["# Semakan eksport sumbangan, " . date('j F Y'), '',
+    'Fail: `' . basename($csv) . '`. Prosedur: docs/data-collection/ETHICS-PDPA.md §3. Laporan ini memetik teks bebas, jadi ia kekal dalam `data/private/`.', '',
+    '## Ringkasan', '',
+    "- Sumbangan dibaca: {$report['total']}",
+    '- Tanpa persetujuan terbitan terbuka (tidak dieksport): ' . count($report['no_open_consent']),
+    "- Ditahan kerana masih unik (k = {$report['k']}): " . count($report['withheld']) . ($report['withheld'] ? ' (' . implode(', ', array_keys($report['withheld'])) . ')' : ''),
+    "- Dieksport: {$report['published']}",
+    '- `year_end` ditukar kepada julat 2 tahun: ' . ($report['year_end_as_range'] ? 'ya' : 'tidak'),
+    '- `domain` → `other`: ' . ($report['domain_to_other'] ? implode(', ', $report['domain_to_other']) : 'tiada'),
+    '- `platform` → `other`: ' . ($report['platform_to_other'] ? implode(', ', $report['platform_to_other']) : 'tiada'),
+];
+if ($skipped) {
+    $md[] = '- Fail dilangkau (bukan format ' . ContributionSchema::VERSION . '): ' . implode(', ', $skipped);
+}
+$md[] = '';
+$md[] = '## Teks bebas untuk dibaca (langkah 6)';
+$md[] = '';
+if ($report['text_review'] === []) {
+    $md[] = 'Tiada.';
+}
+foreach ($report['text_review'] as $id => $fields) {
+    foreach ($fields as $field => $hints) {
+        $md[] = "- **$id** `$field`" . ($hints ? ' ⚠️ ' . implode(', ', $hints) : '') . ': ' . str_replace("\n", ' ', (string) $byId[$id][$field]);
+    }
+}
+$md[] = '';
+$md[] = '## Tanda untuk semakan';
+$md[] = '';
+if ($report['flags'] === []) {
+    $md[] = 'Tiada.';
+}
+foreach ($report['flags'] as $id => $flags) {
+    $md[] = "- **$id**: " . implode(', ', $flags);
+}
+$md = array_merge($md, ['', '## Senarai semak sebelum menyalin ke data/local/', '',
+    '- [ ] Teks bebas di atas dibaca; nama syarikat, pelanggan, orang dan lokasi khusus dibuang daripada CSV',
+    '- [ ] Baris bertanda disemak (kadar tersirat, kategori pembinaan)',
+    '- [ ] Semakan kedua sekurang-kurangnya sehari kemudian, atau oleh rakan (langkah 7)',
+    '- [ ] Disalin ke `data/local/`, dan tarikh, versi dataset serta penyemak dicatat dalam `data/local/CHANGELOG.md` (langkah 8)',
+    '']);
+$reviewFile = "$out/review-$stamp.md";
+file_put_contents($reviewFile, implode("\n", $md));
+@chmod($reviewFile, 0600);
+
+printf("%d contribution(s) read, %d exported, %d without open-publishing consent, %d withheld, %d skipped.\n",
+    $report['total'], $report['published'], count($report['no_open_consent']), count($report['withheld']), count($skipped));
+echo "Wrote $csv\nWrote $reviewFile\n" . ($opts['raw'] ? "Wrote $out/all-raw-$stamp.csv\n" : '');
+echo "Next: read the review file, then copy the CSV to data/local/ yourself.\n";

@@ -56,15 +56,12 @@ $root = dirname(__DIR__);
 $dir = sys_get_temp_dir() . '/sv-web-test-' . bin2hex(random_bytes(4));
 $port = 18000 + random_int(0, 999);
 $proc = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", 'router.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, "$root/public",
-    array_merge(getenv(), ['SV_CONTRIBUTIONS_DIR' => $dir]));
+    array_merge(getenv(), ['SV_CONTRIBUTIONS_DIR' => $dir, 'SV_RATE_LIMIT' => '2']));
 register_shutdown_function(static function () use ($proc, $dir): void {
     if (is_resource($proc)) {
         proc_terminate($proc);
     }
-    foreach (glob("$dir/*") ?: [] as $f) {
-        unlink($f);
-    }
-    @rmdir($dir);
+    exec('rm -rf ' . escapeshellarg($dir));
 });
 for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', $port); $i++) {
     usleep(100000);
@@ -146,5 +143,16 @@ return [
         assert_same('req;build', $doc['record']['phases_covered']);
         assert_same(false, $doc['consent']['consent_open_publish']);
         assert_true(!isset($doc['record']['contact_email']), 'no email field');
+        assert_same("Require all denied\n", (string) @file_get_contents("$dir/.htaccess"), 'folder refuses web access');
+
+        // Spam guard (SV_RATE_LIMIT=2 for this server): the third save in an hour is refused.
+        assert_same(303, $c->request('POST', 'contribute.php', $form)['status']);
+        $third = $c->request('POST', 'contribute.php', $form);
+        assert_same(200, $third['status']);
+        assert_true(str_contains($third['body'], 'Terlalu banyak sumbangan'), 'rate limit message');
+        assert_same(2, count(glob("$dir/*.json") ?: []));
+        $hits = glob("$dir/.ratelimit/*.json") ?: [];
+        assert_same(1, count($hits));
+        assert_true(!str_contains(basename($hits[0]) . file_get_contents($hits[0]), '127.0.0.1'), 'no IP address stored');
     },
 ];

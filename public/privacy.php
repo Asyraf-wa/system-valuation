@@ -21,6 +21,7 @@ $sections = [
         __('Before anything is published, answers are anonymised: money and effort are rounded to two significant figures, and categories that are too rare are merged, so a project cannot be recognised.'),
         __('If you agree (a separate, optional tick), the anonymised answers are published as an open dataset under CC BY 4.0. Anyone may then use them with credit, and published copies cannot be fully recalled.'),
         __('Raw answers are deleted two years after the first dataset is published.'),
+        __('To stop spam, the server keeps a scrambled code made from your IP address, never the address itself, for one day.'),
     ]],
     [__('Your choices'), [
         __('Taking part is voluntary. For students: it has nothing to do with marks or any course.'),

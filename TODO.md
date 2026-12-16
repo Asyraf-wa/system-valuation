@@ -24,9 +24,12 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Senarai semak etika, PDPA dan prosedur anonimisasi (`docs/data-collection/ETHICS-PDPA.md`)
 - [x] Rancangan rintis dan pengumpulan (`docs/data-collection/PILOT.md`)
 - [x] Borang sumbangan dalam tool sendiri (F15, `public/contribute.php`) menggantikan borang luaran
-- [ ] **(Anda)** Tetapkan tarikh penerbitan dataset (untuk had penarikan diri) dan hoskan UI web
+- [x] Persediaan hosting: panduan [docs/DEPLOY.md](docs/DEPLOY.md), tetapan melalui pemboleh ubah persekitaran, kuki `Secure` di HTTPS, had kadar borang
+- [ ] **(Anda)** Hoskan UI web (ikut docs/DEPLOY.md)
+- [ ] **(Anda)** Tetapkan tarikh penerbitan dataset (untuk had penarikan diri)
 - [ ] **(Anda)** Rintis dengan 5–10 projek; kemas kini soal selidik ke v0.2
 - [ ] **(Anda)** Kumpul data (sasaran ≥ 50 projek, ≥ 10 bagi setiap kategori pembinaan)
+- [x] Skrip eksport dan anonimisasi sumbangan (`bin/export-contributions`): langkah 1–5 automatik, fail semakan untuk langkah 6–8
 - [ ] Anonimisasi dan terbit `data/local/` v1.0
 
 ## Fasa 2: Bina tool (MVP)
