@@ -18,7 +18,7 @@ Rujukan untuk [PROPOSAL.md](PROPOSAL.md). Nombor dalam kurungan [n] dalam propos
     - ✅ NASA93: Tim Menzies. Zenodo. doi:10.5281/zenodo.268419. CC BY 4.0.
     - ✅ Maxwell: Yanfu Li. *Effort Estimation: Maxwell*. Zenodo. doi:10.5281/zenodo.268461. CC BY 4.0.
     - ✅ China: Fang Hon Yun. *China: Effort Estimation Dataset*. Zenodo. doi:10.5281/zenodo.268446. CC BY 4.0.
-    - ⚠️ Desharnais: tiada rekod Zenodo ditemui; sumber dan lesen belum disahkan. Tesis asal Desharnais (1989) ❌ tidak dapat disahkan.
+    - ⚠️ Desharnais: sumber disahkan di repositori PROMISE Universiti Ottawa (Sayyad Shirabad & Menzies, 2005), penderma Martin Shepperd; gambaran keseluruhan dalam Shepperd & Schofield (1997), *IEEE TSE*, doi:10.1109/32.637387 ✅. Tiada lesen eksplisit, jadi fail tidak diedar dalam repo. Tesis asal Desharnais (1989) ❌ tidak dapat disahkan secara langsung (hanya dipetik dalam fail data).
     - Bilangan rekod dan atribut berbeza antara sumber sekunder, jadi perlu disemak semasa memuat turun.
 12. ✅ ISBSG Development & Enhancement Repository. https://www.isbsg.org/product/data-subscription/. Harga tidak tersenarai.
 13. ✅ Peng, S. et al. (2023). The impact of AI on developer productivity: Evidence from GitHub Copilot. arXiv:2302.06590

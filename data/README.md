@@ -19,8 +19,19 @@ Status: ✅ = sumber dan lesen disahkan pada 16 Disember 2026 · ⚠️ = belum 
 | NASA93 | Tim Menzies. Zenodo. doi:[10.5281/zenodo.268419](https://doi.org/10.5281/zenodo.268419) | CC BY 4.0 | `nasa93.arff`, `nasa93-dem.arff` | ✅ |
 | Maxwell | Yanfu Li. *Effort Estimation: Maxwell*. Zenodo. doi:[10.5281/zenodo.268461](https://doi.org/10.5281/zenodo.268461) | CC BY 4.0 | `maxwell.arff` | ✅ |
 | China | Fang Hon Yun. *China: Effort Estimation Dataset*. Zenodo. doi:[10.5281/zenodo.268446](https://doi.org/10.5281/zenodo.268446) | CC BY 4.0 | `china.arff` | ✅ |
-| Desharnais | Repositori PROMISE (salinan lama di uOttawa) | Belum diketahui | `desharnais.arff` | ⚠️ Tiada rekod Zenodo ditemui. Sahkan sumber dan lesen sebelum memuat turun atau commit. |
+| Desharnais | Repositori PROMISE, Universiti Ottawa: http://promise.site.uottawa.ca/SERepository/datasets/desharnais.arff (masih aktif). Penderma: Martin Shepperd. Sumber asal: tesis Desharnais (1989); gambaran keseluruhan: Shepperd & Schofield (1997), doi:10.1109/32.637387 | **Tiada lesen eksplisit.** Fail dan laman PROMISE hanya menyatakan data "made publicly available" dan meminta penghargaan kepada repositori apabila menerbitkan hasil. | `desharnais.arff` (tidak disimpan dalam repo) | ⚠️ Sumber disahkan; lesen tidak jelas. **Jangan commit.** Muat turun semasa digunakan (lihat bawah). |
 | ISBSG D&E Repository | https://www.isbsg.org/product/data-subscription/ | Berbayar, lesen pengguna tunggal 12 bulan | — | Tidak boleh diedarkan. Simpan dalam `private/` sahaja. |
+
+### Desharnais: guna tanpa mengedar semula
+
+Desharnais tiada di Zenodo bersama dataset PROMISE lain yang dilesenkan CC BY 4.0, dan tiada lesen eksplisit ditemui (disemak 16 Disember 2026). Menggunakannya untuk penyelidikan dengan penghargaan adalah amalan biasa, tetapi hak untuk **mengedar semula** fail dalam repo awam tidak jelas. Oleh itu:
+
+- Fail tidak di-commit. Muat turun ke `data/private/` semasa diperlukan:
+  `curl -o data/private/desharnais.arff http://promise.site.uottawa.ca/SERepository/datasets/desharnais.arff`
+- Sahkan SHA-256: `347bcc04c8dfad3c8c50d41812872abb67e6575f16230c60beaa641a93418a04` (6606 bait, muat turun 16 Disember 2026).
+- Kandungan: 81 projek, 12 atribut; 4 projek tidak lengkap (38, 44, 66, 75), jadi biasanya 77 digunakan. `Effort` dalam **jam-orang** (dinyatakan dalam fail).
+- Apabila menerbitkan, petik: Sayyad Shirabad, J. & Menzies, T. J. (2005). *The PROMISE Repository of Software Engineering Databases*. University of Ottawa; dan Shepperd & Schofield (1997).
+- Jika mahu mengedar semula, minta kebenaran bertulis daripada penderma atau penyelenggara PROMISE dahulu.
 
 ### Fail yang sudah dimuat turun
 
