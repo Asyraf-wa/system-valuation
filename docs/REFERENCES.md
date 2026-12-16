@@ -27,3 +27,4 @@ Rujukan untuk [PROPOSAL.md](PROPOSAL.md). Nombor dalam kurungan [n] dalam propos
 16. ✅ Shepperd, M., & MacDonell, S. (2012). Evaluating prediction systems in software project estimation. *Information and Software Technology*. doi:10.1016/j.infsof.2011.12.008
 17. ✅ Pearce, H. et al. (2022). Asleep at the keyboard? Assessing the security of GitHub Copilot's code contributions. *IEEE S&P*. doi:10.1109/SP46214.2022.9833571
 18. ✅ Perry, N. et al. (2023). Do users write more insecure code with AI assistants? *ACM CCS*. doi:10.1145/3576915.3623157
+19. ✅ Silhavy, R., Silhavy, P., & Prokopova, Z. (2017). Analysis and selection of a regression model for the Use Case Points method using a stepwise approach. *Journal of Systems and Software*. doi:10.1016/j.jss.2016.11.029. Data: *Use Case Points Benchmark Dataset*, Zenodo doi:10.5281/zenodo.344959 (CC BY 4.0).

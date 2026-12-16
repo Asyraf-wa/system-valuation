@@ -40,7 +40,8 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Import output scc (F4)
 - [x] Ujian silang PHP ↔ Python; lulus pada PHP 8.1 dan 8.3
 - [ ] Uji formula UCP dengan contoh kiraan dalam laporan asal Karner (salinan SlideShare)
-- [ ] Sahkan dan muat turun data UCP Silhavy (Zenodo 344959) untuk kalibrasi `ucp-karner`
+- [x] Sahkan dan muat turun data UCP Silhavy (CC BY 4.0). Tidak sesuai untuk kalibrasi (usaha tidak berkorelasi dengan UCP); digunakan sebagai bukti luaran dalam `ucp-karner` v0.1.1
+- [ ] Cari data UCP lain dengan julat usaha yang lebih luas untuk kalibrasi; jika tiada, kalibrasi dengan data tempatan (Fasa 3)
 - [ ] **(Anda)** Putuskan lesen CTP-Theme (menghalang UI web)
 - [ ] Rangka UI web daripada CTP-Theme (`bin/new-project.sh`)
 - [ ] Web: wizard dan laporan (F1, F9), BM/EN (F10)

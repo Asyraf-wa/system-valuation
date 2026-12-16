@@ -13,6 +13,7 @@ coverage of the 80% interval). See docs/REFERENCES.md [8], [15], [16] for why
 MMRE alone is not enough and SA is reported.
 """
 
+import csv
 import hashlib
 import json
 import math
@@ -155,11 +156,49 @@ def loc_nasa93():
     )
 
 
+def silhavy_evidence():
+    """Check Karner's 20 h/UCP against the Silhavy UCP benchmark (71 projects).
+
+    The data cannot calibrate the model: effort barely varies (about 5,800 to
+    8,000 hours) and is not correlated with UCP, so a fitted slope would claim
+    effort is independent of size. It is used only as external evidence.
+    """
+    path = ROOT / "data/raw/ucp-silhavy/UCP_Dataset.csv"
+    with open(path, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh, delimiter=";"))
+    num = lambda s: float(s.replace(",", "."))  # noqa: E731 - decimal comma in the source file
+    ucp = [(num(r["UAW"]) + num(r["UUCW"])) * num(r["TCF"]) * num(r["ECF"]) for r in rows]
+    effort = [num(r["Real_Effort_Person_Hours"]) for r in rows]
+    per_ucp = sorted(e / u for e, u in zip(effort, ucp))
+    karner = [20 * u for u in ucp]
+    mre = [abs(e - k) / e for e, k in zip(effort, karner)]
+    mae = statistics.fmean(abs(e - k) for e, k in zip(effort, karner))
+    q = statistics.quantiles(per_ucp, n=10)
+    return {
+        "dataset": "Silhavy, Silhavy & Prokopova, Use Case Points Benchmark Dataset, Zenodo doi:10.5281/zenodo.344959, CC BY 4.0",
+        "file": "data/raw/ucp-silhavy/UCP_Dataset.csv",
+        "sha256": sha256(path),
+        "n": len(rows),
+        "hours_per_ucp": {"p10": round(q[0], 1), "median": round(statistics.median(per_ucp), 1), "p90": round(q[-1], 1)},
+        "effort_hours_range": [min(effort), max(effort)],
+        "ucp_range": [round(min(ucp), 1), round(max(ucp), 1)],
+        "correlation_log_ucp_log_effort": round(statistics.correlation([math.log(u) for u in ucp], [math.log(e) for e in effort]), 3),
+        "karner_20_accuracy": {
+            "mmre": round(statistics.fmean(mre), 4),
+            "mdmre": round(statistics.median(mre), 4),
+            "pred25": round(sum(m <= 0.25 for m in mre) / len(mre), 4),
+            "sa": round(1 - mae / mae_random_guess(effort), 4),
+        },
+        "conclusion": "Median hours per UCP is close to Karner's 20, but effort is not correlated with UCP in this data, "
+        "so it is not used to fit a, b or sigma.",
+    }
+
+
 def ucp_karner(borrowed_sigma):
     return {
         "schema": "system-valuation/model@0.1",
         "id": "ucp-karner",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "method": "ucp",
         "size_unit": "use_case_points",
         "effort_unit": "person_hours",
@@ -177,11 +216,12 @@ def ucp_karner(borrowed_sigma):
             "sigma_basis": "Not calibrated: borrowed from the larger sigma of fp-china and loc-nasa93.",
         },
         "accuracy": None,
+        "evidence": silhavy_evidence(),
         "build_category": BUILD_CATEGORY_DEFAULTS,
         "notes": [
             "Uncalibrated. Karner validated the method on only a few projects.",
-            "Candidate calibration data: Silhavy & Silhavy, Use Case Points Benchmark Dataset, "
-            "Zenodo record 344959 (CC BY 4.0) - not yet verified or downloaded.",
+            "External check on 71 projects (Silhavy et al.): see evidence. The data supports the 20 h/UCP level "
+            "but cannot calibrate the slope or the uncertainty.",
         ],
     }
 

@@ -19,6 +19,7 @@ Status: ✅ = sumber dan lesen disahkan pada 16 Disember 2026 · ⚠️ = belum 
 | NASA93 | Tim Menzies. Zenodo. doi:[10.5281/zenodo.268419](https://doi.org/10.5281/zenodo.268419) | CC BY 4.0 | `nasa93.arff`, `nasa93-dem.arff` | ✅ |
 | Maxwell | Yanfu Li. *Effort Estimation: Maxwell*. Zenodo. doi:[10.5281/zenodo.268461](https://doi.org/10.5281/zenodo.268461) | CC BY 4.0 | `maxwell.arff` | ✅ |
 | China | Fang Hon Yun. *China: Effort Estimation Dataset*. Zenodo. doi:[10.5281/zenodo.268446](https://doi.org/10.5281/zenodo.268446) | CC BY 4.0 | `china.arff` | ✅ |
+| UCP Silhavy | Radek Silhavy, Petr Silhavy, Zdenka Prokopova. *Use Case Points Benchmark Dataset*. Zenodo. doi:[10.5281/zenodo.344959](https://doi.org/10.5281/zenodo.344959). Penerbitan: Silhavy et al. (2017), *JSS*, doi:10.1016/j.jss.2016.11.029 | CC BY 4.0 | `UCP_Dataset.csv` | ✅ |
 | Desharnais | Repositori PROMISE, Universiti Ottawa: http://promise.site.uottawa.ca/SERepository/datasets/desharnais.arff (masih aktif). Penderma: Martin Shepperd. Sumber asal: tesis Desharnais (1989); gambaran keseluruhan: Shepperd & Schofield (1997), doi:10.1109/32.637387 | **Tiada lesen eksplisit.** Fail dan laman PROMISE hanya menyatakan data "made publicly available" dan meminta penghargaan kepada repositori apabila menerbitkan hasil. | `desharnais.arff` (tidak disimpan dalam repo) | ⚠️ Sumber disahkan; lesen tidak jelas. **Jangan commit.** Muat turun semasa digunakan (lihat bawah). |
 | ISBSG D&E Repository | https://www.isbsg.org/product/data-subscription/ | Berbayar, lesen pengguna tunggal 12 bulan | — | Tidak boleh diedarkan. Simpan dalam `private/` sahaja. |
 
@@ -42,11 +43,14 @@ Dimuat turun daripada Zenodo pada 16 Disember 2026. Checksum MD5 setiap fail sep
 | `raw/nasa93/nasa93.arff` | 93 | 24 | `act_effort` | Bulan-orang (1 bulan = 152 jam), menurut komen dalam fail | `bcc97ecc…41d5` |
 | `raw/nasa93/nasa93-dem.arff` | 93 | 27 | `effort` | Bulan-orang (1 bulan = 152 jam), menurut komen dalam fail | `0d0f76ab…5169` |
 | `raw/maxwell/maxwell.arff` | 62 | 27 | `Effort` | Jam-orang ✅ (lihat nota) | `13ea83d5…0fde` |
+| `raw/ucp-silhavy/UCP_Dataset.csv` | 71 | 18 | `Real_Effort_Person_Hours` | Jam-orang (dinyatakan dalam rekod Zenodo) | `4938dece…71d8` |
 | `raw/maxwell/README.txt` | — | — | — | — | `fc325b1f…b9fd` |
 | `raw/china/china.arff` | 499 | 19 | `Effort` (usaha dilaporkan), `N_effort` (usaha dinormalkan; lihat nota) | Jam-orang ✅ (lihat nota) | `ae9df9c5…2c58` |
 
 Nota:
-- Tiada nilai hilang (`?`) dalam mana-mana fail.
+- Tiada nilai hilang (`?`) dalam fail ARFF.
+- **UCP Silhavy** (dimuat turun 16 Disember 2026, MD5 sepadan dengan Zenodo): CSV dengan pemisah `;` dan perpuluhan koma. 71 projek daripada tiga syarikat perisian (penderma D1, D2, D3); negara tidak dinyatakan. `UAW`, `UUCW` dan `Real_P20` (= usaha / 20) konsisten dengan lajur lain bagi semua baris. Satu sel kosong (`Simple Actors`, projek 9) bermakna 0, kerana UAW projek itu sepadan dengan nilai 0.
+- **UCP Silhavy tidak digunakan untuk kalibrasi.** Usaha hanya antara 5,775 dan 7,970 jam walaupun UCP antara 114 dan 660, dan korelasi log UCP dengan log usaha ialah −0.13. Model yang dipadankan akan menyatakan usaha tidak bergantung pada saiz. Data ini hanya digunakan sebagai bukti luaran untuk model `ucp-karner` (lihat [models/README.md](../models/README.md)).
 - `nasa93.arff` dan `nasa93-dem.arff` ialah 93 projek yang sama dalam dua format: yang pertama guna pemacu kos COCOMO 81, yang kedua guna pemacu COCOMO II dan menambah `defects` serta `months`.
 - **Unit usaha Maxwell dan China** tidak dinyatakan dalam fail. Unitnya disahkan sebagai jam-orang melalui Azzeh & Nassif (2017), *Analogy-based effort estimation: a new method to discover set of analogies from dataset characteristics*, arXiv:1703.04564, Jadual 1. Nilai dalam jadual itu sepadan tepat dengan fail kita: Maxwell min 583, maks 63694, median 5189.5; China min 26, maks 54620, median 1829. Ini sumber sekunder; sumber primer Maxwell ialah Maxwell, K. D. (2002), *Applied Statistics for Software Managers*, Prentice Hall (belum disemak terus).
 - Semakan dalaman China: `Effort / AFP` = `PDR_AFP` bagi semua 499 rekod (beza ≤ 0.05), median 8.1. Ini konsisten dengan PDR dalam jam per function point.

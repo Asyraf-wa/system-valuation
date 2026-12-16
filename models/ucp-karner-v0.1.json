@@ -1,7 +1,7 @@
 {
   "schema": "system-valuation/model@0.1",
   "id": "ucp-karner",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "method": "ucp",
   "size_unit": "use_case_points",
   "effort_unit": "person_hours",
@@ -23,6 +23,33 @@
     "sigma_basis": "Not calibrated: borrowed from the larger sigma of fp-china and loc-nasa93."
   },
   "accuracy": null,
+  "evidence": {
+    "dataset": "Silhavy, Silhavy & Prokopova, Use Case Points Benchmark Dataset, Zenodo doi:10.5281/zenodo.344959, CC BY 4.0",
+    "file": "data/raw/ucp-silhavy/UCP_Dataset.csv",
+    "sha256": "4938dece6d1808d9845d160704fcc67d0245d9a38d1220e53e77c348378f71d8",
+    "n": 71,
+    "hours_per_ucp": {
+      "p10": 13.5,
+      "median": 21.9,
+      "p90": 33.8
+    },
+    "effort_hours_range": [
+      5775.0,
+      7970.0
+    ],
+    "ucp_range": [
+      114.2,
+      659.7
+    ],
+    "correlation_log_ucp_log_effort": -0.129,
+    "karner_20_accuracy": {
+      "mmre": 0.2799,
+      "mdmre": 0.2487,
+      "pred25": 0.5211,
+      "sa": -1.3877
+    },
+    "conclusion": "Median hours per UCP is close to Karner's 20, but effort is not correlated with UCP in this data, so it is not used to fit a, b or sigma."
+  },
   "build_category": {
     "traditional": {
       "effort_multiplier": 1.0,
@@ -39,6 +66,6 @@
   },
   "notes": [
     "Uncalibrated. Karner validated the method on only a few projects.",
-    "Candidate calibration data: Silhavy & Silhavy, Use Case Points Benchmark Dataset, Zenodo record 344959 (CC BY 4.0) - not yet verified or downloaded."
+    "External check on 71 projects (Silhavy et al.): see evidence. The data supports the 20 h/UCP level but cannot calibrate the slope or the uncertainty."
   ]
 }
