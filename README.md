@@ -24,3 +24,14 @@ Peringkat proposal. Belum ada kod.
 2. Bina tool (modul saiz, kos dan nilai)
 3. Nilai ketepatan (MMRE, Pred(25), MAE, SA)
 4. Terbitkan paper dan sertai pertandingan inovasi
+
+## Lesen
+
+| Kandungan | Lesen |
+|---|---|
+| Kod sumber | [Apache-2.0](LICENSE) |
+| Dokumen dalam `docs/` (kecuali `docs/design.md`), model dalam `models/`, dataset sendiri dalam `data/local/` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| `docs/design.md` | Disalin daripada [CTP-Theme](https://github.com/Asyraf-wa/CTP-Theme); belum berlesen, semua hak terpelihara |
+| Dataset pihak ketiga dalam `data/raw/` | Lesen asal masing-masing |
+
+Butiran: [NOTICE](NOTICE). Untuk memetik projek ini: [CITATION.cff](CITATION.cff).

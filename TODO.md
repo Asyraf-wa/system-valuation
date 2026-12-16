@@ -3,7 +3,9 @@
 Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [docs/PRD.md](docs/PRD.md) untuk ID ciri.
 
 ## Fasa 0: Keputusan awal
-- [ ] Pilih lesen kod (MIT / Apache-2.0 / GPL) dan lesen dataset (cth. CC BY 4.0)
+- [x] Pilih lesen: Apache-2.0 (kod), CC BY 4.0 (dokumen, model, dataset sendiri)
+- [ ] Semak dasar IP universiti (repo GitHub sudah awam)
+- [ ] Lengkapkan CITATION.cff (nama penuh, ORCID, afiliasi)
 - [ ] Tentukan status lesen CTP-Theme untuk digunakan dalam repo sumber terbuka ini
 - [ ] Sahkan pilihan: localStorage tanpa log masuk untuk MVP
 - [ ] Tambah bahagian "Batasan" dalam PROPOSAL.md

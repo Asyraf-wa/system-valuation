@@ -29,6 +29,10 @@ Status semasa: peringkat dokumen. Belum ada kod.
 - UI ikut [docs/design.md](docs/design.md): guna token CSS sahaja, semua teks melalui `__()`, BM dan EN.
 - Tambah atau kemas kini ujian bersama setiap perubahan enjin.
 
+### Lesen
+- Kod baharu: Apache-2.0. Dokumen, model dan dataset sendiri: CC BY 4.0. Lihat [NOTICE](NOTICE).
+- Jangan salin kod atau data pihak ketiga tanpa menyemak lesennya dan merekodkannya dalam NOTICE atau `data/README.md`.
+
 ### Data
 - Jangan commit data ISBSG (lesen berbayar) atau data peribadi.
 - Data tempatan mesti dianonimkan sebelum masuk `data/local/`.

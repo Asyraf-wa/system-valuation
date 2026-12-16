@@ -1,0 +1,16 @@
+system-valuation
+Copyright 2026 Asyraf
+
+This product includes software developed as part of the system-valuation
+project (https://github.com/Asyraf-wa/system-valuation).
+
+Licensing overview:
+- Source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+- Documentation in docs/ (except docs/design.md), models in models/ and the
+  project's own datasets in data/local/ are licensed under the Creative
+  Commons Attribution 4.0 International License (see LICENSES/CC-BY-4.0.txt).
+- docs/design.md is copied from CTP-Theme (https://github.com/Asyraf-wa/CTP-Theme)
+  and is NOT covered by either licence above. At the time of copying, CTP-Theme
+  had no licence: all rights reserved, Copyright 2026 Asyraf.
+- Third-party datasets in data/raw/ keep their original licences, recorded in
+  data/README.md.

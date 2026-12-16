@@ -100,6 +100,6 @@ Sasaran ini andaian awal, dan perlu disemak semula selepas data pertama dikumpul
 
 ## 9. Soalan terbuka
 
-1. Lesen kod: MIT, Apache-2.0 atau GPL? Lesen dataset: CC BY 4.0?
+1. ~~Lesen~~ Diputuskan: Apache-2.0 (kod), CC BY 4.0 (dokumen, model, dataset sendiri).
 2. design.md daripada CTP-Theme pada masa ini "semua hak terpelihara". Adakah tema akan dilesenkan semula supaya serasi dengan repo sumber terbuka ini?
 3. Adakah perlu log masuk untuk menyimpan projek, atau cukup simpan di pelayar (localStorage) dan eksport JSON?

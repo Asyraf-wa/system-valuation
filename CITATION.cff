@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Jika anda menggunakan tool atau dataset ini, sila petik seperti di bawah. / If you use this tool or dataset, please cite it as below."
+title: "system-valuation: Anggaran kos, nilai dan harga sistem perisian"
+type: software
+authors:
+  - name: "Asyraf"
+repository-code: "https://github.com/Asyraf-wa/system-valuation"
+license: Apache-2.0
+version: 0.0.1
+date-released: 2026-12-16
+keywords:
+  - software cost estimation
+  - software pricing
+  - value-based pricing
+  - COCOMO II
+  - function points
+  - use case points
+  - AI-assisted development
