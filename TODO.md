@@ -12,7 +12,8 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 
 ## Fasa 1: Data
 - [x] Muat turun NASA93, Maxwell, China; rekod sumber, lesen, checksum dan bilangan rekod dalam `data/README.md`
-- [ ] Sahkan unit usaha Maxwell dan China daripada penerbitan asal
+- [x] Sahkan unit usaha Maxwell dan China (jam-orang; Azzeh & Nassif 2017, Jadual 1)
+- [ ] Sahkan makna `N_effort` dalam dataset China
 - [ ] Sahkan sumber dan lesen Desharnais sebelum memuat turun
 - [ ] Reka kamus data tempatan (medan dalam PROPOSAL.md, termasuk kategori pembinaan)
 - [ ] Sediakan borang soal selidik dan borang persetujuan; semak keperluan etika universiti dan PDPA
