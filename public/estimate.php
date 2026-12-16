@@ -74,6 +74,39 @@ $numField = function (string $name, string $label, string $hint = '', string $pl
         . field_error($errors, $name) . '</div>';
 };
 
+/**
+ * "What does this mean?" panel: plain-language help that stays closed until opened.
+ * $body is HTML built from e(__()) strings.
+ */
+$help = fn (string $body, string $summary = ''): string => '<details class="sv-help"><summary>' . icon('help') . ' '
+    . e($summary !== '' ? $summary : __('What does this mean?')) . '</summary><div class="sv-help-body">' . $body . '</div></details>';
+$p = fn (string ...$texts): string => implode('', array_map(fn (string $t): string => '<p>' . e($t) . '</p>', $texts));
+$ul = fn (string ...$items): string => '<ul>' . implode('', array_map(fn (string $t): string => '<li>' . e($t) . '</li>', $items)) . '</ul>';
+
+$factorHints = [
+    'T1' => __('Parts of the system run on different servers or sites.'),
+    'T2' => __('It must be very fast, or serve many users at once.'),
+    'T3' => __('Users must finish tasks quickly, e.g. counter staff serving a queue.'),
+    'T4' => __('Heavy calculations or many business rules.'),
+    'T5' => __('The code must be reusable in other systems.'),
+    'T6' => __('Non-technical people must be able to install it.'),
+    'T7' => __('First-time users must manage without help.'),
+    'T8' => __('It must run on several platforms, e.g. Android and iPhone.'),
+    'T9' => __('It is expected to change often after delivery.'),
+    'T10' => __('Many people change the same data at the same time.'),
+    'T11' => __('Sensitive data or special security, e.g. payments or medical records.'),
+    'T12' => __('Other organisations or systems get direct access.'),
+    'T13' => __('Users need special training to use it.'),
+    'E1' => __('The team knows its way of working well (e.g. agile, UML).'),
+    'E2' => __('The team has built this kind of system before.'),
+    'E3' => __('The team is experienced with object-oriented programming.'),
+    'E4' => __('The person who gathers the requirements is skilled.'),
+    'E5' => __('The team is motivated.'),
+    'E6' => __('The requirements are unlikely to change.'),
+    'E7' => __('Team members only work part-time on this project. Higher means more part-time, which adds effort.'),
+    'E8' => __('The programming language is hard to work with. Higher means harder, which adds effort.'),
+];
+
 $factorLabels = [
     'T1' => __('Distributed system'), 'T2' => __('Performance objectives'), 'T3' => __('End-user efficiency'),
     'T4' => __('Complex internal processing'), 'T5' => __('Reusable code'), 'T6' => __('Easy to install'),
@@ -91,7 +124,7 @@ $scripts = ['assets/js/sv.js'];
 require __DIR__ . '/includes/layout-start.php';
 ?>
 
-<?= page_header($title, __('Fill in what you know. Every default the tool uses is listed in the report.'),
+<?= page_header($title, __('Fill in what you know. Not sure about a term? Open "What does this mean?" under the question. Anything you leave empty gets a default, and every default is listed in the report.'),
     '<button class="btn btn-outline" type="button" data-dialog-open="import">' . icon('upload') . ' ' . e(__('Open a saved file')) . '</button>') ?>
 
 <?php if ($engineErrors): ?>
@@ -138,44 +171,55 @@ require __DIR__ . '/includes/layout-start.php';
         <div class="card-body stack">
             <fieldset class="field fieldset">
                 <legend class="label"><?= e(__('How do you want to measure size?')) ?></legend>
-                <div class="row" style="gap: 20px; flex-wrap: wrap">
-                    <label class="check"><input type="radio" name="size_method" value="ucp" <?= $checked('size_method', 'ucp', 'ucp') ?> data-toggle-group="size"> <?= e(__('Use cases (UCP)')) ?></label>
-                    <label class="check"><input type="radio" name="size_method" value="fp" <?= $checked('size_method', 'fp', 'ucp') ?> data-toggle-group="size"> <?= e(__('Function points (FP)')) ?></label>
-                    <label class="check"><input type="radio" name="size_method" value="loc" <?= $checked('size_method', 'loc', 'ucp') ?> data-toggle-group="size"> <?= e(__('Lines of code (existing code)')) ?></label>
+                <p class="hint"><?= e(__('Bigger systems take more work. Pick the way of measuring that matches what you have. If you are not sure, choose use cases.')) ?></p>
+                <div class="stack" style="gap: 8px">
+                    <label class="check"><input type="radio" name="size_method" value="ucp" <?= $checked('size_method', 'ucp', 'ucp') ?> data-toggle-group="size"> <span><span class="strong"><?= e(__('Use cases (UCP)')) ?></span> · <span class="muted"><?= e(__('count who uses the system and what they do with it. Easiest; works from a list of features. Recommended.')) ?></span></span></label>
+                    <label class="check"><input type="radio" name="size_method" value="fp" <?= $checked('size_method', 'fp', 'ucp') ?> data-toggle-group="size"> <span><span class="strong"><?= e(__('Function points (FP)')) ?></span> · <span class="muted"><?= e(__('a formal count used by trained estimators. Choose it only if you already have an FP count.')) ?></span></span></label>
+                    <label class="check"><input type="radio" name="size_method" value="loc" <?= $checked('size_method', 'loc', 'ucp') ?> data-toggle-group="size"> <span><span class="strong"><?= e(__('Lines of code (existing code)')) ?></span> · <span class="muted"><?= e(__('only for a system that is already built, e.g. to value it.')) ?></span></span></label>
                 </div>
                 <?= field_error($errors, 'size_method') ?>
             </fieldset>
 
             <div class="stack" data-show-for="size=ucp" <?= $method !== 'ucp' ? 'hidden' : '' ?>>
-                <p class="small muted"><?= e(__('Count the actors (who or what uses the system) and the use cases (what they do with it). Method: Karner (1993).')) ?></p>
-                <h3 class="strong"><?= e(__('Actors')) ?></h3>
+                <p class="small muted"><?= e(__('Two lists: who uses the system (actors) and what they do with it (use cases). Method: Karner (1993).')) ?></p>
+                <?= $help(
+                    $p(__('Think of the system as a shop. Actors are who comes in; use cases are what they come to do. Count kinds of users, not people: 500 students are one actor, "Student".'),
+                       __('Example, a room booking system:'))
+                    . $ul(__('Actors: Student and Admin (people using screens, so complex), and the e-mail service that sends confirmations (another system, so simple).'),
+                          __('Use cases: Log in (simple), Search for a free room (simple), Book a room (average), Approve or reject a booking (average), Monthly usage report with filters and export (complex).'))
+                    . $p(__('A step is one exchange between the user and the system: the user does something and the system responds. "Book a room" might be: choose a date, see free rooms, pick one, fill in the purpose, confirm, get an e-mail. That is 6 steps, so average.'),
+                         __('Not sure about a level? Choose average. Being roughly right on the number of use cases matters more than the level of each.'))
+                ) ?>
+                <h3 class="strong"><?= e(__('Actors: who uses the system')) ?></h3>
                 <div class="grid grid-3" style="gap: 16px">
-                    <?= $numField('actors_simple', __('Simple'), __('Another system through an API'), '0') ?>
-                    <?= $numField('actors_average', __('Average'), __('Another system through a protocol, or a person through a text interface'), '0') ?>
-                    <?= $numField('actors_complex', __('Complex'), __('A person through a graphical interface'), '0') ?>
+                    <?= $numField('actors_simple', __('Simple'), __('Another system connected automatically, e.g. a payment gateway or SMS service.'), '0') ?>
+                    <?= $numField('actors_average', __('Average'), __('Another system linked through files or an older connection, or a person using a command line. Rare.'), '0') ?>
+                    <?= $numField('actors_complex', __('Complex'), __('A kind of person using screens, e.g. student, admin, customer.'), '0') ?>
                 </div>
-                <h3 class="strong"><?= e(__('Use cases')) ?></h3>
+                <h3 class="strong"><?= e(__('Use cases: what users do with it')) ?></h3>
                 <div class="grid grid-3" style="gap: 16px">
-                    <?= $numField('usecases_simple', __('Simple'), __('3 steps or fewer'), '0') ?>
-                    <?= $numField('usecases_average', __('Average'), __('4 to 7 steps'), '0') ?>
-                    <?= $numField('usecases_complex', __('Complex'), __('More than 7 steps'), '0') ?>
+                    <?= $numField('usecases_simple', __('Simple'), __('3 steps or fewer, e.g. log in, view a list.'), '0') ?>
+                    <?= $numField('usecases_average', __('Average'), __('4 to 7 steps, e.g. make a booking, update a profile.'), '0') ?>
+                    <?= $numField('usecases_complex', __('Complex'), __('More than 7 steps, e.g. checkout with payment, a multi-level approval.'), '0') ?>
                 </div>
                 <details class="accordion" <?= ($form['rate_factors'] ?? '') === '1' ? 'open' : '' ?>>
-                    <summary><?= e(__('Technical and team factors (optional)')) ?></summary>
+                    <summary><?= e(__('Fine-tune: how demanding the system is and how strong the team is (optional)')) ?></summary>
                     <div class="accordion-body stack">
                         <label class="check"><input type="checkbox" name="rate_factors" value="1" <?= ($form['rate_factors'] ?? '') === '1' ? 'checked' : '' ?>> <?= e(__('Use my ratings below (otherwise every factor counts as 3, average)')) ?></label>
-                        <p class="small muted"><?= e(__('Rate each factor from 0 (no influence) to 5 (strong influence).')) ?></p>
+                        <p class="small muted"><?= e(__('Skip this if you are unsure: every factor then counts as 3, average. Otherwise rate each one from 0 (does not apply at all) to 5 (applies strongly).')) ?></p>
+                        <p class="small muted"><?= e(__('Technical factors: a higher rating means a more demanding system, so more effort. Team factors: a higher rating means a stronger team, so less effort, except the last two.')) ?></p>
                         <?php foreach (['T' => [UseCasePoints::TECHNICAL_FACTORS, __('Technical factors')], 'E' => [UseCasePoints::ENVIRONMENTAL_FACTORS, __('Team and environment factors')]] as [$factors, $heading]): ?>
                             <h3 class="strong"><?= e($heading) ?></h3>
                             <div class="grid grid-2" style="gap: 12px 16px">
                                 <?php foreach (array_keys($factors) as $code): $name = strtolower($code); ?>
                                     <div class="field">
                                         <label class="label" for="<?= $name ?>"><?= e($code) ?> · <?= e($factorLabels[$code]) ?></label>
-                                        <select class="select" id="<?= $name ?>" name="<?= $name ?>" <?= invalid_attrs($errors, $name) ?>>
+                                        <select class="select" id="<?= $name ?>" name="<?= $name ?>" aria-describedby="<?= $name ?>-hint" <?= invalid_attrs($errors, $name) ?>>
                                             <?php for ($i = 0; $i <= 5; $i++): ?>
                                                 <option value="<?= $i ?>" <?= ($form[$name] ?? '3') === (string) $i ? 'selected' : '' ?>><?= $i ?></option>
                                             <?php endfor; ?>
                                         </select>
+                                        <p class="hint" id="<?= $name ?>-hint"><?= e($factorHints[$code]) ?></p>
                                         <?= field_error($errors, $name) ?>
                                     </div>
                                 <?php endforeach; ?>
@@ -187,15 +231,32 @@ require __DIR__ . '/includes/layout-start.php';
 
             <div class="stack" data-show-for="size=fp" <?= $method !== 'fp' ? 'hidden' : '' ?>>
                 <p class="small muted"><?= e(__('IFPUG function points (ISO/IEC 20926). Enter the unadjusted total, or the counts by function type and complexity.')) ?></p>
+                <?= $help(
+                    $p(__('Function points measure what a system does for its users, counted with formal rules. They are usually counted by a trained person. If nobody has counted them, go back and choose use cases.'),
+                       __('"Unadjusted" is the total before the optional adjustment for 14 general system characteristics. Most counts report this number.'),
+                       __('The five kinds of function, with examples from a room booking system:'))
+                    . $ul(__('Internal logical files (ILF): groups of data the system keeps itself, e.g. rooms, bookings, users.'),
+                          __('External interface files (EIF): data it only reads from another system, e.g. the staff list from HR.'),
+                          __('External inputs (EI): forms or imports that add, change or delete data, e.g. the booking form.'),
+                          __('External outputs (EO): reports or messages with calculations, e.g. a monthly usage report.'),
+                          __('External inquiries (EQ): simple look-ups without calculations, e.g. searching for a free room.'))
+                    . $p(__('Low, average and high depend on how many data fields and files each function involves, using the IFPUG tables. If unsure, count it as average.'))
+                ) ?>
                 <?= $numField('fp_unadjusted', __('Unadjusted function points (total)'), __('If you have a total, the counts below are ignored.')) ?>
                 <div class="table-wrap" tabindex="0" role="region" aria-label="<?= e(__('Function points (FP)')) ?>">
                     <table class="table">
                         <caption class="sr-only"><?= e(__('Function counts by type and complexity')) ?></caption>
                         <thead><tr><th scope="col"><?= e(__('Function type')) ?></th><th scope="col"><?= e(__('Low')) ?></th><th scope="col"><?= e(__('Average')) ?></th><th scope="col"><?= e(__('High')) ?></th></tr></thead>
                         <tbody>
-                        <?php foreach (['ilf' => __('Internal logical files (ILF)'), 'eif' => __('External interface files (EIF)'), 'ei' => __('External inputs (EI)'), 'eo' => __('External outputs (EO)'), 'eq' => __('External inquiries (EQ)')] as $fn => $label): ?>
+                        <?php foreach ([
+                            'ilf' => [__('Internal logical files (ILF)'), __('Data it keeps, e.g. bookings')],
+                            'eif' => [__('External interface files (EIF)'), __('Data it reads from elsewhere')],
+                            'ei' => [__('External inputs (EI)'), __('Forms that change data')],
+                            'eo' => [__('External outputs (EO)'), __('Reports with calculations')],
+                            'eq' => [__('External inquiries (EQ)'), __('Simple searches and look-ups')],
+                        ] as $fn => [$label, $rowHint]): ?>
                             <tr>
-                                <th scope="row"><?= e($label) ?></th>
+                                <th scope="row"><?= e($label) ?><span class="sv-row-hint"><?= e($rowHint) ?></span></th>
                                 <?php foreach (EstimateForm::LEVELS_FP as $lvl): $name = "fp_{$fn}_{$lvl}"; ?>
                                     <td><input class="input" name="<?= $name ?>" inputmode="numeric" value="<?= $v($name) ?>" placeholder="0" aria-label="<?= e($label . ' · ' . __(ucfirst($lvl))) ?>" <?= invalid_attrs($errors, $name) ?>><?= field_error($errors, $name) ?></td>
                                 <?php endforeach; ?>
@@ -208,6 +269,8 @@ require __DIR__ . '/includes/layout-start.php';
 
             <div class="stack" data-show-for="size=loc" <?= $method !== 'loc' ? 'hidden' : '' ?>>
                 <p class="small muted"><?= e(__('Only for code that already exists, e.g. to value a finished system. Count with scc, without comments and blank lines.')) ?></p>
+                <?= $help($p(__('Lines of code are the lines a programmer wrote. scc is a free tool that counts them: run "scc" in the project folder and use the "Code" total, which already leaves out comments and blank lines.'),
+                    __('KLOC means thousands of lines: 12,500 lines is 12.5 KLOC. Count only the system\'s own code, not libraries downloaded from elsewhere.'))) ?>
                 <?= $numField('kloc', __('Thousands of lines of code (KLOC)'), __('e.g. 12.5 for 12,500 lines'), '12.5') ?>
             </div>
         </div>
@@ -217,6 +280,13 @@ require __DIR__ . '/includes/layout-start.php';
     <section class="card" aria-labelledby="step-3">
         <div class="card-header"><h2 class="card-title" id="step-3">3. <?= e(__('Cost')) ?></h2></div>
         <div class="card-body stack">
+            <p class="small muted"><?= e(__('Cost is what it costs you, the builder, to make the system. The price to the client comes later.')) ?></p>
+            <?= $help(
+                $p(__('The hourly rate is what one hour of work costs the builder, not what you charge.'),
+                   __('From a monthly salary: divide by about 160 working hours. RM 4,000 a month is about RM 25 an hour. Freelancers can use their usual hourly charge.'),
+                   __('A low and a high rate give a range, e.g. a junior and a senior developer. Overhead covers costs that are not salary: office, computers, software licences and management time.'),
+                   __('AI tools: the monthly subscription for coding assistants used on this project, and any pay-per-use (API or token) charges. Leave them empty if no AI tools are used.'))
+            ) ?>
             <div class="grid grid-2" style="gap: 16px">
                 <?= $numField('rate_low', __('Hourly rate, low (RM) *'), __('Salary plus overhead per hour, or a freelance rate.'), '40') ?>
                 <?= $numField('rate_high', __('Hourly rate, high (RM)'), __('Leave empty if you have one rate.'), '70') ?>
@@ -224,9 +294,9 @@ require __DIR__ . '/includes/layout-start.php';
             <?= $numField('overhead_pct', __('Overhead (%)'), __('Office, tools, management. Leave empty if the rate already includes it.'), '30') ?>
             <h3 class="strong"><?= e(__('AI tools (optional)')) ?></h3>
             <div class="grid grid-3" style="gap: 16px">
-                <?= $numField('ai_monthly', __('Subscription per month (RM)'), '', '90') ?>
-                <?= $numField('ai_months', __('Number of months'), '', '4') ?>
-                <?= $numField('ai_tokens', __('Token or API cost (RM)'), '', '0') ?>
+                <?= $numField('ai_monthly', __('Subscription per month (RM)'), __('All AI tool subscriptions used, added together.'), '90') ?>
+                <?= $numField('ai_months', __('Number of months'), __('How long the subscriptions are used for this project.'), '4') ?>
+                <?= $numField('ai_tokens', __('Token or API cost (RM)'), __('Pay-per-use AI charges. Leave empty if none.'), '0') ?>
             </div>
         </div>
     </section>
@@ -237,24 +307,29 @@ require __DIR__ . '/includes/layout-start.php';
         <div class="card-body stack">
             <fieldset class="field fieldset">
                 <legend class="label"><?= e(__('What does the client gain each year?')) ?></legend>
+                <p class="hint"><?= e(__('Value is what the system is worth to the client: the time or money it saves or earns. It sets the ceiling of a fair price.')) ?></p>
                 <div class="row" style="gap: 20px; flex-wrap: wrap">
                     <label class="check"><input type="radio" name="benefit_type" value="none" <?= $checked('benefit_type', 'none', 'none') ?> data-toggle-group="benefit"> <?= e(__('Skip (price from cost only)')) ?></label>
                     <label class="check"><input type="radio" name="benefit_type" value="time_saving" <?= $checked('benefit_type', 'time_saving', 'none') ?> data-toggle-group="benefit"> <?= e(__('Time saved')) ?></label>
                     <label class="check"><input type="radio" name="benefit_type" value="money" <?= $checked('benefit_type', 'money', 'none') ?> data-toggle-group="benefit"> <?= e(__('Money (revenue or savings)')) ?></label>
                 </div>
             </fieldset>
-            <div class="grid grid-3" style="gap: 16px" data-show-for="benefit=time_saving" <?= ($form['benefit_type'] ?? 'none') !== 'time_saving' ? 'hidden' : '' ?>>
-                <?= $numField('hours_low', __('Hours saved per year, low'), '', '2000') ?>
-                <?= $numField('hours_high', __('Hours saved per year, high'), '', '4000') ?>
-                <?= $numField('benefit_rate', __('Value of one hour to the client (RM)'), '', '35') ?>
+            <div class="stack" data-show-for="benefit=time_saving" <?= ($form['benefit_type'] ?? 'none') !== 'time_saving' ? 'hidden' : '' ?>>
+                <?= $help($p(__('Work it out from the people who save time. Example: 10 staff each save 30 minutes a day, on about 240 working days: 10 × 0.5 × 240 = 1,200 hours a year.'),
+                    __('Give a low and a high guess if you are not sure. The value of one hour is roughly the hourly pay of those staff: RM 3,000 a month is about RM 19 an hour.'))) ?>
+                <div class="grid grid-3" style="gap: 16px">
+                    <?= $numField('hours_low', __('Hours saved per year, low'), '', '2000') ?>
+                    <?= $numField('hours_high', __('Hours saved per year, high'), '', '4000') ?>
+                    <?= $numField('benefit_rate', __('Value of one hour to the client (RM)'), __('Roughly the hourly pay of the staff who save time.'), '35') ?>
+                </div>
             </div>
             <div class="grid grid-2" style="gap: 16px" data-show-for="benefit=money" <?= ($form['benefit_type'] ?? 'none') !== 'money' ? 'hidden' : '' ?>>
-                <?= $numField('money_low', __('RM per year, low'), '', '50000') ?>
-                <?= $numField('money_high', __('RM per year, high'), '', '80000') ?>
+                <?= $numField('money_low', __('RM per year, low'), __('Extra sales, or costs the client no longer pays, e.g. printing or overtime.'), '50000') ?>
+                <?= $numField('money_high', __('RM per year, high'), __('A cautious high guess.'), '80000') ?>
             </div>
             <div class="grid grid-2" style="gap: 16px" data-show-for="benefit=time_saving,money" <?= ($form['benefit_type'] ?? 'none') === 'none' ? 'hidden' : '' ?>>
-                <?= $numField('value_years', __('Years of benefit'), __('Default 3.'), '3') ?>
-                <?= $numField('discount_pct', __('Discount rate (%)'), __('Default 8%.'), '8') ?>
+                <?= $numField('value_years', __('Years of benefit'), __('How long the system stays useful before it needs replacing. Default 3.'), '3') ?>
+                <?= $numField('discount_pct', __('Discount rate (%)'), __('Money in later years is worth less than money today. Default 8%; keep it if unsure.'), '8') ?>
             </div>
         </div>
     </section>
@@ -263,18 +338,25 @@ require __DIR__ . '/includes/layout-start.php';
     <section class="card" aria-labelledby="step-5">
         <div class="card-header"><h2 class="card-title" id="step-5">5. <?= e(__('Price')) ?></h2></div>
         <div class="card-body stack">
+            <p class="small muted"><?= e(__('A fair price sits between two lines: the floor (your cost plus a margin) and the ceiling (part of the value to the client).')) ?></p>
+            <?= $help(
+                $p(__('Margin is the profit you add on top of cost. Cost RM 10,000 with a 20% margin gives a floor of RM 12,000.'),
+                   __('Share of value: the client should keep most of what the system gains them, or buying it is not worth it. If the system gains the client RM 100,000 over its life, a 10–30% share is a price of RM 10,000 to RM 30,000. These defaults are a starting point, not a rule.'),
+                   __('If the floor is above the ceiling, the system costs more to build than it is worth to this client. The report says so.'))
+            ) ?>
             <div class="grid grid-3" style="gap: 16px">
-                <?= $numField('margin_pct', __('Margin over cost (%)'), __('Default 20%.'), '20') ?>
+                <?= $numField('margin_pct', __('Margin over cost (%)'), __('Profit added on top of cost. Default 20%.'), '20') ?>
                 <?= $numField('capture_low_pct', __('Share of value as price, low (%)'), __('Default 10%.'), '10') ?>
                 <?= $numField('capture_high_pct', __('Share of value as price, high (%)'), __('Default 30%.'), '30') ?>
             </div>
             <div class="field" style="max-width: 280px">
                 <label class="label" for="confidence_pct"><?= e(__('Range shown in the report')) ?></label>
-                <select class="select" id="confidence_pct" name="confidence_pct">
+                <select class="select" id="confidence_pct" name="confidence_pct" aria-describedby="confidence_pct-hint">
                     <?php foreach (['80' => __('80% (default)'), '90' => '90%', '95' => '95%'] as $val => $label): ?>
                         <option value="<?= $val ?>" <?= ($form['confidence_pct'] ?? '80') === (string) $val ? 'selected' : '' ?>><?= e($label) ?></option>
                     <?php endforeach; ?>
                 </select>
+                <p class="hint" id="confidence_pct-hint"><?= e(__('An 80% range means the real figure should fall inside it about 8 times out of 10. A higher percentage gives a wider range.')) ?></p>
             </div>
         </div>
         <div class="card-footer">

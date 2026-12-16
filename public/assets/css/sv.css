@@ -156,3 +156,47 @@
 
 /* Keep the first checkbox in an accordion clear of the summary (WCAG 2.2 target size). */
 .accordion-body > .check:first-child { margin-top: 8px; }
+
+/* "What does this mean?" help panels (estimate.php) */
+.sv-help {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+.sv-help summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 500;
+}
+.sv-help summary .icon {
+    width: 16px;
+    height: 16px;
+}
+.sv-help-body {
+    display: grid;
+    gap: 8px;
+    padding: 0 12px 12px 36px;
+    font-size: 14px;
+    color: var(--foreground);
+}
+.sv-help-body ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 4px;
+}
+.sv-row-hint {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+    text-transform: none;
+    letter-spacing: 0;
+}
