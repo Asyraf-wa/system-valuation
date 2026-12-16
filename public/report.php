@@ -69,7 +69,15 @@ $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
         <div class="row"><h1 class="page-title"><?= e($name) ?></h1>
             <?php if ($out['model']['provisional']): ?><span class="badge badge-warning"><?= icon('alert-triangle') ?> <?= e(__('Provisional model')) ?></span><?php endif; ?>
         </div>
-        <p class="page-description"><?= e($categoryLabels[$out['build_category']] ?? $out['build_category']) ?> · <?= e(num($out['size']['value'], 1)) ?> <?= e($unitLabels[$out['size']['unit']] ?? $out['size']['unit']) ?> · <?= e(__(':pct% range', ['pct' => $pct])) ?></p>
+<?php
+$m = $in['project']['effort_multiplier'] ?? null;
+$speed = '';
+if (is_int($m) || is_float($m)) {
+    $pctFaster = round((1 - $m) * 100);
+    $speed = $pctFaster >= 0 ? __('your own estimate: :pct% faster', ['pct' => $pctFaster]) : __('your own estimate: :pct% slower', ['pct' => -$pctFaster]);
+}
+?>
+        <p class="page-description"><?= e($categoryLabels[$out['build_category']] ?? $out['build_category']) ?><?= $speed !== '' ? ' (' . e($speed) . ')' : '' ?> · <?= e(num($out['size']['value'], 1)) ?> <?= e($unitLabels[$out['size']['unit']] ?? $out['size']['unit']) ?> · <?= e(__(':pct% range', ['pct' => $pct])) ?></p>
     </div>
     <div class="page-actions">
         <a class="btn btn-outline" href="estimate.php?edit=1"><?= icon('pencil') ?> <?= e(__('Edit')) ?></a>

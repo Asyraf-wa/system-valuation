@@ -182,12 +182,25 @@ require __DIR__ . '/includes/layout-start.php';
             <fieldset class="field fieldset">
                 <legend class="label"><?= e(__('How will the system be built?')) ?> <span class="required" aria-hidden="true">*</span></legend>
                 <div class="stack" style="gap: 8px">
-                    <label class="check"><input type="radio" name="build_category" value="traditional" <?= $checked('build_category', 'traditional') ?>> <span><span class="strong"><?= e(__('Traditional')) ?></span> · <span class="muted"><?= e(__('people write almost all the code (AI 10% or less)')) ?></span></span></label>
-                    <label class="check"><input type="radio" name="build_category" value="ai_assisted" <?= $checked('build_category', 'ai_assisted') ?>> <span><span class="strong"><?= e(__('AI-assisted')) ?></span> · <span class="muted"><?= e(__('AI writes part of the code, people lead (about 11–50%)')) ?></span></span></label>
-                    <label class="check"><input type="radio" name="build_category" value="ai_generated" <?= $checked('build_category', 'ai_generated') ?>> <span><span class="strong"><?= e(__('AI-generated')) ?></span> · <span class="muted"><?= e(__('AI writes most of the code, people review (over 50%)')) ?></span></span></label>
+                    <label class="check"><input type="radio" name="build_category" value="traditional" <?= $checked('build_category', 'traditional') ?> data-toggle-group="build_category"> <span><span class="strong"><?= e(__('Traditional')) ?></span> · <span class="muted"><?= e(__('people write almost all the code (AI 10% or less)')) ?></span></span></label>
+                    <label class="check"><input type="radio" name="build_category" value="ai_assisted" <?= $checked('build_category', 'ai_assisted') ?> data-toggle-group="build_category"> <span><span class="strong"><?= e(__('AI-assisted')) ?></span> · <span class="muted"><?= e(__('AI writes part of the code, people lead (about 11–50%)')) ?></span></span></label>
+                    <label class="check"><input type="radio" name="build_category" value="ai_generated" <?= $checked('build_category', 'ai_generated') ?> data-toggle-group="build_category"> <span><span class="strong"><?= e(__('AI-generated')) ?></span> · <span class="muted"><?= e(__('AI writes most of the code, people review (over 50%)')) ?></span></span></label>
                 </div>
                 <?= field_error($errors, 'build_category') ?>
             </fieldset>
+            <?php $isAi = in_array($form['build_category'] ?? '', ['ai_assisted', 'ai_generated'], true); ?>
+            <div class="stack" style="gap: 8px" data-show-for="build_category=ai_assisted,ai_generated" <?= $isAi ? '' : 'hidden' ?>>
+                <?= $numField('ai_speedup', __('How much faster do you expect AI to make the work? (%) · optional'), __('e.g. 30 if you expect to finish in 70% of the usual time. Use a negative number if you expect it to be slower. Leave empty if you are not sure.'), '30') ?>
+                <?= $help(
+                    $p(
+                        __('If you leave this empty, the tool does not assume AI saves time. It keeps the usual number of hours and widens the range instead, because studies disagree.'),
+                        __('In one study, developers finished a small coding task about 56% faster with an AI assistant. In another, experienced developers working on their own large projects were 19% slower with AI, even though they felt faster.'),
+                        __('Coding is also only part of a project: there are requirements, design, testing and meetings, and AI-written code needs careful checking. So the saving on the whole project is likely smaller than the saving on coding alone.'),
+                        __('Only enter a number if you know from your own past projects how much AI helps you. The report will show it as your own assumption.'),
+                    ),
+                    __('Why does AI not lower the hours by itself?'),
+                ) ?>
+            </div>
         </div>
     </section>
 

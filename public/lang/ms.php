@@ -346,7 +346,6 @@ return [
     'Lines of code: thousands of lines, counted with a tool such as scc. Only for code that already exists.' => 'Baris kod: ribu baris, dikira dengan alat seperti scc. Hanya untuk kod yang sudah wujud.',
     'Effort' => 'Usaha',
     'A log-linear model: ln(hours) = a + b × ln(size), fitted on public datasets (PROMISE). The spread of its errors gives the range around the median.' => 'Model log-linear: ln(jam) = a + b × ln(saiz), dipadankan pada dataset awam (PROMISE). Sebaran ralatnya memberi julat di sekitar median.',
-    'AI-assisted and AI-generated builds use the same median effort but a wider range, because the evidence on AI productivity is mixed.' => 'Binaan dibantu AI dan dijana AI menggunakan median usaha yang sama tetapi julat lebih lebar, kerana bukti tentang produktiviti AI bercampur-campur.',
     'Effort × hourly rate × (1 + overhead), plus AI tool costs. A seeded Monte Carlo simulation combines the effort range and the rate range; the seed is shown in the report so results can be repeated.' => 'Usaha × kadar sejam × (1 + overhed), campur kos alat AI. Simulasi Monte Carlo berbenih menggabungkan julat usaha dan julat kadar; benih dipaparkan dalam laporan supaya hasil boleh diulang.',
     'Value' => 'Nilai',
     'Yearly benefit to the client (time saved × value of an hour, or money), over a number of years, discounted to today (net present value).' => 'Manfaat tahunan kepada pelanggan (masa dijimatkan × nilai sejam, atau wang), sepanjang beberapa tahun, didiskaun ke nilai hari ini (nilai kini bersih).',
@@ -678,4 +677,16 @@ return [
     'e.g. make a booking, update a profile.' => 'cth. buat tempahan, kemas kini profil.',
     'Long tasks (more than 7 steps)' => 'Tugas panjang (lebih daripada 7 langkah)',
     'e.g. checkout with payment, a multi-level approval.' => 'cth. pembayaran semasa checkout, kelulusan berbilang peringkat.',
+
+    // Estimate: AI speed-up (user's own assumption)
+    'How much faster do you expect AI to make the work? (%) · optional' => 'Berapa banyak lebih cepat anda jangka AI membantu kerja ini? (%) · pilihan',
+    'e.g. 30 if you expect to finish in 70% of the usual time. Use a negative number if you expect it to be slower. Leave empty if you are not sure.' => 'cth. 30 jika anda jangka siap dalam 70% daripada masa biasa. Guna nombor negatif jika anda jangka ia lebih lambat. Biarkan kosong jika tidak pasti.',
+    'If you leave this empty, the tool does not assume AI saves time. It keeps the usual number of hours and widens the range instead, because studies disagree.' => 'Jika dibiarkan kosong, tool ini tidak menganggap AI menjimatkan masa. Ia mengekalkan bilangan jam biasa dan meluaskan julat, kerana kajian tidak sependapat.',
+    'In one study, developers finished a small coding task about 56% faster with an AI assistant. In another, experienced developers working on their own large projects were 19% slower with AI, even though they felt faster.' => 'Dalam satu kajian, pembangun menyiapkan tugas kod yang kecil kira-kira 56% lebih cepat dengan pembantu AI. Dalam kajian lain, pembangun berpengalaman yang bekerja pada projek besar mereka sendiri 19% lebih lambat dengan AI, walaupun mereka rasa lebih cepat.',
+    'Coding is also only part of a project: there are requirements, design, testing and meetings, and AI-written code needs careful checking. So the saving on the whole project is likely smaller than the saving on coding alone.' => 'Menulis kod juga hanya sebahagian projek: ada keperluan, reka bentuk, pengujian dan mesyuarat, dan kod yang ditulis AI perlu disemak dengan teliti. Jadi penjimatan bagi keseluruhan projek berkemungkinan lebih kecil daripada penjimatan semasa menulis kod sahaja.',
+    'Only enter a number if you know from your own past projects how much AI helps you. The report will show it as your own assumption.' => 'Masukkan nombor hanya jika anda tahu daripada projek anda yang lepas berapa banyak AI membantu. Laporan akan memaparkannya sebagai andaian anda sendiri.',
+    'Why does AI not lower the hours by itself?' => 'Kenapa AI tidak mengurangkan jam dengan sendirinya?',
+    'your own estimate: :pct% faster' => 'anggaran anda sendiri: :pct% lebih cepat',
+    'your own estimate: :pct% slower' => 'anggaran anda sendiri: :pct% lebih lambat',
+    'AI-assisted and AI-generated builds use the same median effort but a wider range, because the evidence on AI productivity is mixed. If you know from your own projects how much faster AI makes you, you can enter it; the report then marks it as your own assumption.' => 'Binaan dibantu AI dan dijana AI menggunakan median usaha yang sama tetapi julat yang lebih lebar, kerana bukti tentang produktiviti AI bercampur. Jika anda tahu daripada projek anda sendiri berapa banyak lebih cepat AI membantu, anda boleh memasukkannya; laporan akan menandakannya sebagai andaian anda sendiri.',
 ];

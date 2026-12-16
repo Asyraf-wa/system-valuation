@@ -36,6 +36,14 @@ final class EstimateForm
         if ($s('project_name') !== '') {
             $project['name'] = mb_substr($s('project_name'), 0, 120);
         }
+        // "How much faster do you expect AI to make the work?" in percent; negative = slower. The user's own
+        // assumption: the model keeps the same median for AI builds because the evidence disagrees (REFERENCES [13], [14]).
+        if (in_array($project['build_category'], ['ai_assisted', 'ai_generated'], true)) {
+            $speedup = self::num($s('ai_speedup'), 'ai_speedup', $errors, -100, 90);
+            if ($speedup !== null && $speedup != 0) {
+                $project['effort_multiplier'] = round(1 - $speedup / 100, 4);
+            }
+        }
 
         $method = $s('size_method');
         $size = ['method' => $method];
@@ -206,6 +214,8 @@ final class EstimateForm
         $str = static fn (mixed $v): string => is_int($v) || is_float($v) ? self::fmt((float) $v) : (is_string($v) ? $v : '');
         $f['project_name'] = $str($in['project']['name'] ?? '');
         $f['build_category'] = $str($in['project']['build_category'] ?? '');
+        $m = $in['project']['effort_multiplier'] ?? null;
+        $f['ai_speedup'] = (is_int($m) || is_float($m)) && $m >= 0.1 && $m <= 2 ? self::fmt(round((1 - $m) * 100, 2)) : '';
         $method = $in['size']['method'] ?? '';
         $f['size_method'] = $str($method);
         $sz = is_array($in['size'][$method] ?? null) ? $in['size'][$method] : [];

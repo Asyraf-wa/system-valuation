@@ -51,6 +51,10 @@ final class Warnings
             'en' => 'No value given: the price range is cost-based only',
             'ms' => 'Tiada nilai diberi: julat harga hanya berasaskan kos',
         ],
+        'effort_multiplier_input' => [
+            'en' => 'Effort was multiplied by :multiplier: your own assumption, not from data',
+            'ms' => 'Usaha didarab dengan :multiplier: andaian anda sendiri, bukan daripada data',
+        ],
         'value_price_below_floor' => [
             'en' => 'The value-based price is below the cost floor: the project may not be viable at a price the client would accept',
             'ms' => 'Harga berasaskan nilai lebih rendah daripada lantai kos: projek mungkin tidak berdaya maju pada harga yang sanggup dibayar pelanggan',

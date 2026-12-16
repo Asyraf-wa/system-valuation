@@ -129,6 +129,16 @@ return [
         }
         $edit = $c->request('GET', 'estimate.php?edit=1')['body'];
         assert_true(str_contains($edit, 'value="Tempah bilik"'), 'rows come back on edit');
+
+        // AI speed-up: the user's own assumption shows on the report and comes back on edit.
+        $fast = $c->request('POST', 'estimate.php', ['_token' => $token, '_action' => 'calculate', 'build_category' => 'ai_generated', 'ai_speedup' => '30',
+            'size_method' => 'ucp', 'ucp_entry' => 'counts', 'usecases_average' => '5', 'rate_low' => '50']);
+        assert_same(303, $fast['status']);
+        $rep3 = $c->request('GET', 'report.php')['body'];
+        assert_no_php_error($rep3, 'report (AI speed-up)');
+        assert_true(str_contains($rep3, 'anggaran anda sendiri: 30% lebih cepat'), 'speed-up shown as own estimate');
+        assert_true(str_contains($rep3, 'andaian anda sendiri, bukan daripada data'), 'speed-up warning shown');
+        assert_true(str_contains($c->request('GET', 'estimate.php?edit=1')['body'], 'name="ai_speedup" inputmode="decimal" value="30"'), 'speed-up comes back on edit');
     },
     'example and JSON import open the report' => function () use ($base, $root): void {
         $c = new WebClient($base);

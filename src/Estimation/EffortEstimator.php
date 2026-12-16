@@ -38,6 +38,9 @@ final class EffortEstimator
         }
 
         $cat = $model->buildCategories[$buildCategory];
+        if ($multiplierOverride !== null) {
+            Warnings::add($warnings, 'effort_multiplier_input', ['multiplier' => round($multiplierOverride, 4), 'category' => $buildCategory]);
+        }
         $multiplier = $multiplierOverride ?? $cat['effort_multiplier'];
         $mu = $model->a + $model->b * log($size) + log($multiplier);
         $sigma = sqrt($model->sigma ** 2 + $cat['extra_sigma'] ** 2);

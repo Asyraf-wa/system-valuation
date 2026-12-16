@@ -68,6 +68,8 @@ return [
         $a = $valuator->run($base());
         $b = $valuator->run($base(['project' => ['effort_multiplier' => 0.5]]));
         assert_near($a['effort_hours']['median'] * 0.5, $b['effort_hours']['median'], 0, 1.0);
+        assert_true(in_array('effort_multiplier_input', warning_codes($b['warnings']), true), 'own assumption is flagged');
+        assert_true(!in_array('effort_multiplier_input', warning_codes($a['warnings']), true));
     },
     'size outside calibration range warns' => function () use ($valuator, $base): void {
         $out = $valuator->run($base(['size' => ['fp' => ['unadjusted' => 100000]]]));

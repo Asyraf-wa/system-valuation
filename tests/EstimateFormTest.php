@@ -44,6 +44,19 @@ return [
         assert_same('invalid_option', $r['errors']['actor_list'] ?? null);
         assert_same('size_required', $r['errors']['usecase_list'] ?? null);
     },
+    'AI speed-up percent becomes an effort multiplier, only for AI builds' => function (): void {
+        $form = ['size_method' => 'ucp', 'usecases_average' => '5', 'rate_low' => '50'];
+        $fast = EstimateForm::toInput($form + ['build_category' => 'ai_generated', 'ai_speedup' => '30']);
+        assert_same([], $fast['errors']);
+        assert_same(0.7, $fast['input']['project']['effort_multiplier']);
+        assert_same('30', EstimateForm::fromInput($fast['input'])['ai_speedup']);
+        $slow = EstimateForm::toInput($form + ['build_category' => 'ai_assisted', 'ai_speedup' => '-20']);
+        assert_same(1.2, $slow['input']['project']['effort_multiplier'], 'negative means slower');
+        $trad = EstimateForm::toInput($form + ['build_category' => 'traditional', 'ai_speedup' => '30']);
+        assert_true(!isset($trad['input']['project']['effort_multiplier']), 'ignored for traditional builds');
+        assert_true(!isset(EstimateForm::toInput($form + ['build_category' => 'ai_assisted', 'ai_speedup' => ''])['input']['project']['effort_multiplier']));
+        assert_same('out_of_range', EstimateForm::toInput($form + ['build_category' => 'ai_assisted', 'ai_speedup' => '95'])['errors']['ai_speedup'] ?? null);
+    },
     'minimal UCP form: defaults left to the engine, which warns' => function (): void {
         $r = EstimateForm::toInput(['build_category' => 'traditional', 'size_method' => 'ucp', 'usecases_average' => '5', 'actors_complex' => '2', 'rate_low' => '50']);
         assert_same([], $r['errors']);

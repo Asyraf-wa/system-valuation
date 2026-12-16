@@ -64,7 +64,7 @@ $sections = [
     ]],
     [__('Effort'), [
         __('A log-linear model: ln(hours) = a + b × ln(size). For use cases, the provisional model uses Karner\'s 20 person-hours per use case point; the function point and lines-of-code models are fitted on public datasets (PROMISE). The spread of errors gives the range around the median.'),
-        __('AI-assisted and AI-generated builds use the same median effort but a wider range, because the evidence on AI productivity is mixed.'),
+        __('AI-assisted and AI-generated builds use the same median effort but a wider range, because the evidence on AI productivity is mixed. If you know from your own projects how much faster AI makes you, you can enter it; the report then marks it as your own assumption.'),
     ]],
     [__('Cost'), [
         __('Effort × hourly rate × (1 + overhead), plus AI tool costs. A seeded Monte Carlo simulation combines the effort range and the rate range; the seed is shown in the report so results can be repeated.'),
