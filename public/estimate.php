@@ -317,7 +317,7 @@ require __DIR__ . '/includes/layout-start.php';
     <section class="card" aria-labelledby="step-5">
         <div class="card-header"><h2 class="card-title" id="step-5">5. <?= e(__('Price')) ?></h2></div>
         <div class="card-body stack">
-            <p class="small muted"><?= e(__('A fair price sits between two lines: the floor (your cost plus a margin) and the ceiling (part of the value to the client).')) ?></p>
+            <p class="small muted"><?= e(__('A fair price sits between two lines: the floor (your cost plus a margin) and the ceiling (the whole value to the client). The suggested price is a share of that value, never below the floor.')) ?></p>
             <?= $help(
                 $p(__('Margin is the profit you add on top of cost. Cost RM 10,000 with a 20% margin gives a floor of RM 12,000.'),
                    __('Share of value: the client should keep most of what the system gains them, or buying it is not worth it. If the system gains the client RM 100,000 over its life, a 10–30% share is a price of RM 10,000 to RM 30,000. These defaults are a starting point, not a rule.'),

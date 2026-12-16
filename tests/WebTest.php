@@ -52,6 +52,12 @@ final class WebClient
     }
 }
 
+/** PHP prints errors as "<b>Warning</b>:  …" in HTML, or "Warning: …" as text. */
+function assert_no_php_error(string $body, string $where): void
+{
+    assert_true(!preg_match('~(<b>)?(Fatal error|Warning|Notice|Deprecated)(</b>)?:\s~', $body), "PHP error on $where");
+}
+
 $root = dirname(__DIR__);
 $dir = sys_get_temp_dir() . '/sv-web-test-' . bin2hex(random_bytes(4));
 $port = 18000 + random_int(0, 999);
@@ -75,7 +81,7 @@ return [
             foreach (['ms', 'en'] as $lang) {
                 $r = $c->request('GET', "$p?lang=$lang");
                 assert_same(200, $r['status'], "$p ($lang)");
-                assert_true(!preg_match('/(Fatal error|Warning:|Notice:|Deprecated:)/', $r['body']), "PHP error on $p ($lang)");
+                assert_no_php_error($r['body'], "$p ($lang)");
                 assert_true(str_contains($r['body'], '<html lang="' . $lang . '"'), "$p language $lang");
             }
         }
@@ -94,7 +100,8 @@ return [
         assert_same(303, $ok['status']);
         assert_same('report.php', $ok['headers']['location'] ?? '');
         $report = $c->request('GET', 'report.php');
-        foreach (['Ujian', 'Harga cadangan', 'Cara ia dikira', 'size.ucp.total', 'ucp-karner'] as $needle) {
+        assert_no_php_error($report['body'], 'report');
+        foreach (['Ujian', 'Harga cadangan', 'Cara ia dikira', 'Ringkasnya', 'Kos membina sistem ini kira-kira', 'Cara membaca carta ini', 'size.ucp.total', 'ucp-karner'] as $needle) {
             assert_true(str_contains($report['body'], $needle), "report shows $needle");
         }
         assert_true(str_contains($report['body'], 'id="estimate-input"'), 'input embedded for download');

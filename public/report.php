@@ -5,8 +5,10 @@
   recomputed on every view.
 */
 require __DIR__ . '/includes/helpers.php';
+require __DIR__ . '/includes/labels.php';
 
 use SystemValuation\ValidationException;
+use SystemValuation\Value\ValueEstimator;
 
 $in = current_input();
 $out = null;
@@ -46,6 +48,19 @@ $max = max($points) * 1.08;
 $at = fn (float $v) => round(max(0, min(100, $v / $max * 100)), 2);
 
 $summary = myr($price['suggested']['low']) . ' – ' . myr($price['suggested']['high']);
+
+// Plain-language summary for readers who skip the details.
+$inShort = [__('Building this would cost about :cost, most likely between :low and :high.', ['cost' => myr($cost['median']), 'low' => myr($cost['low']), 'high' => myr($cost['high'])]),
+    __('That is about :hours hours of work, or :months months for one person working full-time.', ['hours' => sig($effort['median']), 'months' => num(max(0.1, $effort['median'] / 160), 1)])];
+if ($value) {
+    $inShort[] = __('Over :years years, the system is worth about :value to the client.', ['years' => (int) ($in['value']['years'] ?? ValueEstimator::DEFAULT_YEARS), 'value' => myr($value['mid'])]);
+    $inShort[] = __('A fair price is :low to :high: it covers your cost and leaves most of the value to the client.', ['low' => myr($price['suggested']['low']), 'high' => myr($price['suggested']['high'])]);
+    if ($value['mid'] < $price['floor']) {
+        $inShort[] = __('Careful: it costs more to build than it is worth to this client. See the warnings below.');
+    }
+} else {
+    $inShort[] = __('A price of :low to :high covers the cost with your margin. Add the value to the client to check the price against what the system is worth to them.', ['low' => myr($price['suggested']['low']), 'high' => myr($price['suggested']['high'])]);
+}
 $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
 ?>
 
@@ -62,6 +77,22 @@ $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
         <button class="btn btn-primary" type="button" data-save-estimate="estimate-input" data-name="<?= e($name) ?>" data-summary="<?= e($summary) ?>" data-done="<?= e(__('Saved in this browser.')) ?>"><?= icon('check') ?> <?= e(__('Save in this browser')) ?></button>
     </div>
 </div>
+
+<section class="card" aria-labelledby="short-title">
+    <div class="card-header"><h2 class="card-title" id="short-title"><?= e(__('In short')) ?></h2></div>
+    <div class="card-body stack">
+        <div class="sv-prose"><?= help_p(...$inShort) ?></div>
+        <?= help_panel(
+            help_p(__('Every figure is an estimate with a range, because nobody knows the exact cost before a system is built.'))
+            . help_ul(__('The big number is the middle estimate (median): about half of similar projects would cost less and half more.'),
+                __(':pct% range: the real figure should fall inside this range about :pct times out of 100. It is wide on purpose; a narrow range would only look more certain.', ['pct' => $pct]),
+                __('Effort is in person-hours: the hours of everyone added together. 160 hours is about one month of full-time work for one person.'),
+                __('Value to the client is the total benefit over the years you gave, in today\'s money: benefit in later years counts a little less.'),
+                __('Provisional model: the formulas are not yet calibrated with Malaysian projects, so treat the numbers as a first guide.')),
+            __('How to read these numbers')
+        ) ?>
+    </div>
+</section>
 
 <section class="grid grid-4" aria-label="<?= e(__('Key figures')) ?>">
     <div class="card card-body">
@@ -111,6 +142,15 @@ $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
             </div>
             <div class="sv-range-axis small muted"><span>RM 0</span><span><?= e(myr($max)) ?></span></div>
         </div>
+        <?= help_panel(
+            help_ul(__('Top bar: the likely cost to build, from low to high.'),
+                __('Floor: the middle cost plus your margin. Pricing below it means working at a loss or without profit.'),
+                __('Ceiling: the whole value of the system to the client. A price at the ceiling leaves the client nothing to gain.'),
+                __('Bottom bar, the suggested price: a share of the value, never below the floor. The client still keeps most of the benefit, which makes the price easy to justify.'))
+            . help_p(__('With no value entered, there is no ceiling, and the suggested price runs from the floor to the high cost plus margin.'),
+                __('When negotiating, start near the top of the suggested range and treat the floor as the lowest you should accept.')),
+            __('How to read this chart')
+        ) ?>
         <ul class="sv-legend">
             <li><span class="sv-key sv-key-cost"></span><span><span class="strong"><?= e(__('Cost')) ?></span> · <?= e(myr($cost['low'])) ?> – <?= e(myr($cost['high'])) ?> <span class="muted">(<?= e(__(':pct% range', ['pct' => $pct])) ?>)</span></span></li>
             <li><span class="sv-key sv-key-floor"></span><span><span class="strong"><?= e(__('Floor')) ?></span> · <?= e(myr($price['floor'])) ?> <span class="muted">(<?= e(__('median cost plus margin')) ?>)</span></span></li>
@@ -122,7 +162,7 @@ $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
 
 <div class="grid grid-main">
     <section class="card" aria-labelledby="warn-title">
-        <div class="card-header"><h2 class="card-title" id="warn-title"><?= e(__('Assumptions and warnings')) ?></h2><span class="badge badge-secondary"><?= count($out['warnings']) ?></span></div>
+        <div class="card-header"><div><h2 class="card-title" id="warn-title"><?= e(__('Assumptions and warnings')) ?></h2><p class="card-description"><?= e(__('Assumptions are values the tool filled in for you. Warnings point out things to check before you use the numbers.')) ?></p></div><span class="badge badge-secondary"><?= count($out['warnings']) ?></span></div>
         <ul class="list mt-2">
             <?php foreach ($out['warnings'] as $w): ?>
                 <li class="list-item"><span class="row" style="align-items: flex-start; gap: 10px"><?= icon('alert-triangle', 'icon text-warning') ?><span><?= e(warning_text($w)) ?></span></span></li>
@@ -140,6 +180,13 @@ $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
             <dd><?php if ($accuracy): ?>MdMRE <?= e(num($accuracy['mdmre'] ?? 0, 2)) ?> · Pred(25) <?= e(num($accuracy['pred25'] ?? 0, 2)) ?> · SA <?= e(num($accuracy['sa'] ?? 0, 2)) ?><?php else: ?><?= e(__('Not measured')) ?><?php endif; ?></dd>
             <dt><?= e(__('Seed')) ?></dt><dd><code><?= e((string) $out['seed']) ?></code></dd>
         </dl>
+        <div class="card-body"><?= help_panel(help_ul(
+            __('Model: the set of formulas and numbers used to turn size into effort. The version shows exactly which one, so the report can be repeated.'),
+            __('Provisional: calibrated on public data from other countries, or not at all. It becomes calibrated once enough Malaysian projects are contributed.'),
+            __('MdMRE: the typical error. 0.40 means the estimates are usually about 40% away from the real effort.'),
+            __('Pred(25): the share of projects estimated within 25% of the real effort. 0.30 means 3 in 10.'),
+            __('SA: how much better the model is than guessing. 0 is no better, 1 is perfect.'),
+            __('Seed: the starting number of the random simulation. The same input and seed always give the same report.'))) ?></div>
         <div class="card-footer"><a class="btn btn-link" href="models.php"><?= e(__('About the models')) ?> <?= icon('chevron-right') ?></a></div>
     </section>
 </div>
@@ -148,7 +195,7 @@ $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
     <div class="card-header">
         <div>
             <h2 class="card-title" id="trace-title"><?= e(__('How it was calculated')) ?></h2>
-            <p class="card-description"><?= e(__('Every step, its formula and its source. Numbers in references refer to the project reference list.')) ?></p>
+            <p class="card-description"><?= e(__('Every step, its formula and its source. Numbers in references refer to the project reference list.')) ?> <?= e(__('You do not need to read this part: it is here so anyone can check the numbers.')) ?></p>
         </div>
     </div>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="trace-title">
