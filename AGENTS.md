@@ -1,0 +1,43 @@
+# AGENTS.md
+
+Panduan untuk agen AI (dan manusia) yang bekerja dalam repo ini.
+
+## Konteks
+
+system-valuation menganggar kos, nilai dan julat harga sistem perisian. Baca dulu:
+
+1. [docs/PROPOSAL.md](docs/PROPOSAL.md): masalah dan soalan kajian
+2. [docs/PRD.md](docs/PRD.md): ciri dan skop
+3. [docs/Architecture.md](docs/Architecture.md): struktur dan keputusan teknikal
+4. [docs/design.md](docs/design.md): sistem reka bentuk UI (daripada CTP-Theme)
+5. [TODO.md](TODO.md): kerja seterusnya
+
+Status semasa: peringkat dokumen. Belum ada kod.
+
+## Peraturan
+
+### Ketepatan dan rujukan
+- **Setiap rujukan mesti disahkan** sebelum ditambah ke [docs/REFERENCES.md](docs/REFERENCES.md), dan ditanda ✅ / ⚠️ / ❌. Jangan reka DOI, tahun atau tajuk.
+- Jangan dakwa output tool ini sebagai "fakta" atau "harga rasmi". Ia anggaran berasaskan bukti, dengan julat.
+- Formula dalam enjin mesti merujuk sumber asal (nombor rujukan dalam REFERENCES.md) dalam komen kod.
+
+### Kod (apabila fasa kod bermula)
+- Enjin (`src/`) ialah PHP tulen: tiada I/O, sesi, `$_GET`/`$_POST` atau pangkalan data.
+- Pekali model hanya dalam `models/*.json`, bukan dikod keras.
+- Setiap output enjin membawa jejak kiraan (`Trace`) dan versi model.
+- Simulasi rawak mesti berbenih dan benih direkod dalam output.
+- UI ikut [docs/design.md](docs/design.md): guna token CSS sahaja, semua teks melalui `__()`, BM dan EN.
+- Tambah atau kemas kini ujian bersama setiap perubahan enjin.
+
+### Data
+- Jangan commit data ISBSG (lesen berbayar) atau data peribadi.
+- Data tempatan mesti dianonimkan sebelum masuk `data/local/`.
+- Rekod sumber dan lesen setiap dataset dalam `data/README.md`.
+
+### Git
+- Jangan push, force-push atau tulis semula sejarah tanpa kebenaran pemilik.
+- Mesej commit ringkas, dalam bahasa Inggeris atau Melayu, menerangkan *kenapa*.
+
+## Bahasa
+
+Dokumen projek dalam Bahasa Melayu. Nama dalam kod (kelas, fungsi, kunci JSON) dalam bahasa Inggeris.

@@ -1,0 +1,40 @@
+# TODO
+
+Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [docs/PRD.md](docs/PRD.md) untuk ID ciri.
+
+## Fasa 0: Keputusan awal
+- [ ] Pilih lesen kod (MIT / Apache-2.0 / GPL) dan lesen dataset (cth. CC BY 4.0)
+- [ ] Tentukan status lesen CTP-Theme untuk digunakan dalam repo sumber terbuka ini
+- [ ] Sahkan pilihan: localStorage tanpa log masuk untuk MVP
+- [ ] Tambah bahagian "Batasan" dalam PROPOSAL.md
+
+## Fasa 1: Data
+- [ ] Muat turun dataset PROMISE (Desharnais, NASA93, Maxwell, China); rekod sumber, lesen dan bilangan rekod sebenar dalam `data/README.md`
+- [ ] Reka kamus data tempatan (medan dalam PROPOSAL.md, termasuk kategori pembinaan)
+- [ ] Sediakan borang soal selidik dan borang persetujuan; semak keperluan etika universiti dan PDPA
+- [ ] Rintis dengan 5–10 projek pelajar
+- [ ] Kumpul data (sasaran ≥ 50 projek)
+
+## Fasa 2: Bina tool (MVP)
+- [ ] Rangka projek daripada CTP-Theme (`bin/new-project.sh`)
+- [ ] Enjin: `Sizing\UseCasePoints` (F2) + ujian dengan contoh Karner
+- [ ] Enjin: `Sizing\FunctionPoints` (F3) + ujian
+- [ ] Enjin: `Effort`, `Cost` dengan kategori pembinaan (F5)
+- [ ] Enjin: `Uncertainty` (Monte Carlo berbenih) (F6)
+- [ ] Enjin: `Value`, `PriceRange`, `Trace` (F7, F8)
+- [ ] Model sementara `models/*-v0.1.json` daripada PROMISE, ditanda provisional
+- [ ] CLI `bin/valuate` + ujian kontrak JSON (F11)
+- [ ] Web: wizard dan laporan (F1, F9), BM/EN (F10)
+- [ ] Import output scc (F4)
+
+## Fasa 3: Penilaian
+- [ ] Skrip `research/`: kalibrasi, pengesahan silang
+- [ ] Metrik: MMRE, Pred(25), MAE, SA; liputan julat; ikut kategori pembinaan
+- [ ] Ujian silang PHP ↔ Python
+- [ ] Terbitkan model dikalibrasi tempatan dan halaman ketepatan (F16)
+
+## Fasa 4: Penerbitan
+- [ ] Terbitkan dataset tempatan (lesen terbuka)
+- [ ] Draf paper
+- [ ] Penyertaan pertandingan inovasi
+- [ ] Keluaran v1.0 tool
