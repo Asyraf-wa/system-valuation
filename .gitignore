@@ -1,0 +1,36 @@
+# Data yang tidak boleh diedarkan (ISBSG, data mentah sebelum anonimisasi)
+data/private/
+
+# Rahsia dan konfigurasi tempatan
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# PHP
+/vendor/
+.phpunit.result.cache
+.phpunit.cache/
+
+# Python (research/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Node (ujian UI CTP-Theme)
+node_modules/
+tests/screenshots/
+
+# Output dan log
+*.log
+research/output/
+
+# Editor dan OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

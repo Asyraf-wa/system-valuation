@@ -17,6 +17,7 @@ Peringkat proposal. Belum ada kod.
 - [docs/design.md](docs/design.md): sistem reka bentuk UI (daripada CTP-Theme)
 - [AGENTS.md](AGENTS.md): panduan untuk agen AI dan penyumbang
 - [TODO.md](TODO.md): senarai kerja ikut fasa
+- [data/README.md](data/README.md): sumber, lesen dan peraturan dataset
 
 ## Rancangan
 
