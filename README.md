@@ -18,6 +18,7 @@ Peringkat proposal. Belum ada kod.
 - [AGENTS.md](AGENTS.md): panduan untuk agen AI dan penyumbang
 - [TODO.md](TODO.md): senarai kerja ikut fasa
 - [data/README.md](data/README.md): sumber, lesen dan peraturan dataset
+- [docs/data-collection/](docs/data-collection/): soal selidik, borang persetujuan, etika/PDPA dan rancangan rintis
 
 ## Rancangan
 

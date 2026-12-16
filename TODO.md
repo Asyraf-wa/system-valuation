@@ -16,10 +16,18 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Sahkan makna `N_effort` dalam dataset China (Normalised Work Effort ISBSG; disahkan secara tidak langsung)
 - [x] Sahkan sumber dan lesen Desharnais (sumber PROMISE disahkan; tiada lesen eksplisit, jadi tidak di-commit)
 - [ ] (Pilihan) Minta kebenaran mengedar semula Desharnais daripada penyelenggara PROMISE
-- [ ] Reka kamus data tempatan (medan dalam PROPOSAL.md, termasuk kategori pembinaan)
-- [ ] Sediakan borang soal selidik dan borang persetujuan; semak keperluan etika universiti dan PDPA
-- [ ] Rintis dengan 5–10 projek pelajar
-- [ ] Kumpul data (sasaran ≥ 50 projek)
+- [x] Reka kamus data tempatan dan templat CSV (`data/local/DICTIONARY.md`, `template.csv`)
+- [x] Draf soal selidik (`docs/data-collection/SURVEY.md`)
+- [x] Draf lembaran maklumat dan borang persetujuan (`docs/data-collection/CONSENT.md`)
+- [x] Senarai semak etika, PDPA dan prosedur anonimisasi (`docs/data-collection/ETHICS-PDPA.md`)
+- [x] Rancangan rintis dan pengumpulan (`docs/data-collection/PILOT.md`)
+- [ ] **(Anda)** Isi ruang `[…]` dalam CONSENT.md (nama, emel, storan, tempoh simpanan, tarikh)
+- [ ] **(Anda)** Dapatkan nasihat pejabat undang-undang universiti: adakah PDPA terpakai, dan platform borang mana yang dibenarkan
+- [ ] **(Anda)** Mohon dan dapatkan kelulusan jawatankuasa etika
+- [ ] **(Anda)** Bina borang dalam talian daripada SURVEY.md
+- [ ] **(Anda)** Rintis dengan 5–10 projek; kemas kini soal selidik ke v0.2
+- [ ] **(Anda)** Kumpul data (sasaran ≥ 50 projek, ≥ 10 bagi setiap kategori pembinaan)
+- [ ] Anonimisasi dan terbit `data/local/` v1.0
 
 ## Fasa 2: Bina tool (MVP)
 - [ ] Rangka projek daripada CTP-Theme (`bin/new-project.sh`)

@@ -67,14 +67,15 @@ Untuk muat turun akan datang, rekod juga:
 
 ## Dataset tempatan (`local/`)
 
-Belum ada data. Sebelum data pertama masuk:
+Belum ada data. Bahan yang sudah disediakan:
 
-1. Kamus data (`local/DICTIONARY.md`): nama medan, jenis, unit, takrifan. Medan rancangan: saiz fungsian, LOC, usaha sebenar, kadar, kos AI, harga sebut, harga akhir, domain, kategori pembinaan (tradisional / dibantu AI / dijana AI), pemilikan/IP (kualitatif).
-2. Borang persetujuan penyumbang yang menyatakan data dianonimkan akan diterbitkan di bawah CC BY 4.0.
-3. Kelulusan etika universiti dan semakan PDPA 2010.
+| Fail | Isi |
+|---|---|
+| [local/DICTIONARY.md](local/DICTIONARY.md) | Kamus data: 48 medan awam, medan mentah 🔒, peraturan pengesahan |
+| [local/template.csv](local/template.csv) | Baris tajuk CSV mengikut kamus data |
+| [../docs/data-collection/SURVEY.md](../docs/data-collection/SURVEY.md) | Soal selidik (dipetakan kepada medan kamus data) |
+| [../docs/data-collection/CONSENT.md](../docs/data-collection/CONSENT.md) | Lembaran maklumat dan borang persetujuan (templat) |
+| [../docs/data-collection/ETHICS-PDPA.md](../docs/data-collection/ETHICS-PDPA.md) | Etika, PDPA dan **prosedur anonimisasi** (wajib diikut sebelum data masuk `local/`) |
+| [../docs/data-collection/PILOT.md](../docs/data-collection/PILOT.md) | Rancangan rintis dan pengumpulan |
 
-### Peraturan anonimisasi
-
-- Buang nama syarikat, pelanggan, orang dan projek.
-- Bundarkan nilai wang dan tarikh secukupnya supaya projek tidak boleh dikenal pasti.
-- Jangan simpan emel, nombor telefon atau maklumat hubungan dalam `local/`.
+Data mentah hanya dalam `data/private/` (tidak di-commit). Hanya baris yang peserta bersetuju diterbitkan, dan sudah melalui prosedur anonimisasi, boleh masuk `data/local/`.
