@@ -98,7 +98,7 @@ if ($reference): ?>
     </section>
 <?php require __DIR__ . '/includes/layout-end.php'; return; endif; ?>
 
-<?= page_header($title, __('Share the real figures of a finished software project. About 15 minutes. Only the starred fields are required.'),
+<?= page_header($title, __('Share the real figures of a finished software project. About 15 minutes. Only the starred fields are required. Not sure about a term? Open "What does this mean?" in the section.'),
     current_input() ? '<a class="btn btn-outline" href="contribute.php?from_estimate=1">' . icon('download') . ' ' . e(__('Fill size from my estimate')) . '</a>' : '') ?>
 
 <section class="card" aria-labelledby="info-title">
@@ -127,7 +127,10 @@ if ($reference): ?>
         <section class="card" aria-labelledby="sec-<?= e($section) ?>">
             <div class="card-header"><h2 class="card-title" id="sec-<?= e($section) ?>"><?= e($heading) ?></h2>
                 <?php if (str_starts_with($section, 'size_')): ?><span class="small muted"><?= e(__('Fill in any one size group')) ?></span><?php endif; ?></div>
-            <div class="card-body">
+            <div class="card-body stack">
+                <?php [$intro, $helpHtml] = contribution_section_help($section); ?>
+                <?php if ($intro !== ''): ?><p class="small muted"><?= e($intro) ?></p><?php endif; ?>
+                <?= $helpHtml ?>
                 <div class="grid grid-2" style="gap: 16px">
                     <?php foreach ($fields as $name => $spec): ?>
                         <?php if ($spec['type'] === 'multi' || ($spec['type'] === 'text' && ($spec['max'] ?? 0) > 500)): ?>

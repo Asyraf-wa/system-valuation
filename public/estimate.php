@@ -5,6 +5,7 @@
   and redirects to report.php (Post/Redirect/Get). Also imports an input JSON file.
 */
 require __DIR__ . '/includes/helpers.php';
+require __DIR__ . '/includes/labels.php';
 
 use SystemValuation\Input\EstimateForm;
 use SystemValuation\Sizing\UseCasePoints;
@@ -74,14 +75,9 @@ $numField = function (string $name, string $label, string $hint = '', string $pl
         . field_error($errors, $name) . '</div>';
 };
 
-/**
- * "What does this mean?" panel: plain-language help that stays closed until opened.
- * $body is HTML built from e(__()) strings.
- */
-$help = fn (string $body, string $summary = ''): string => '<details class="sv-help"><summary>' . icon('help') . ' '
-    . e($summary !== '' ? $summary : __('What does this mean?')) . '</summary><div class="sv-help-body">' . $body . '</div></details>';
-$p = fn (string ...$texts): string => implode('', array_map(fn (string $t): string => '<p>' . e($t) . '</p>', $texts));
-$ul = fn (string ...$items): string => '<ul>' . implode('', array_map(fn (string $t): string => '<li>' . e($t) . '</li>', $items)) . '</ul>';
+$help = help_panel(...);
+$p = help_p(...);
+$ul = help_ul(...);
 
 $factorHints = [
     'T1' => __('Parts of the system run on different servers or sites.'),
@@ -182,14 +178,7 @@ require __DIR__ . '/includes/layout-start.php';
 
             <div class="stack" data-show-for="size=ucp" <?= $method !== 'ucp' ? 'hidden' : '' ?>>
                 <p class="small muted"><?= e(__('Two lists: who uses the system (actors) and what they do with it (use cases). Method: Karner (1993).')) ?></p>
-                <?= $help(
-                    $p(__('Think of the system as a shop. Actors are who comes in; use cases are what they come to do. Count kinds of users, not people: 500 students are one actor, "Student".'),
-                       __('Example, a room booking system:'))
-                    . $ul(__('Actors: Student and Admin (people using screens, so complex), and the e-mail service that sends confirmations (another system, so simple).'),
-                          __('Use cases: Log in (simple), Search for a free room (simple), Book a room (average), Approve or reject a booking (average), Monthly usage report with filters and export (complex).'))
-                    . $p(__('A step is one exchange between the user and the system: the user does something and the system responds. "Book a room" might be: choose a date, see free rooms, pick one, fill in the purpose, confirm, get an e-mail. That is 6 steps, so average.'),
-                         __('Not sure about a level? Choose average. Being roughly right on the number of use cases matters more than the level of each.'))
-                ) ?>
+                <?= help_use_cases() ?>
                 <h3 class="strong"><?= e(__('Actors: who uses the system')) ?></h3>
                 <div class="grid grid-3" style="gap: 16px">
                     <?= $numField('actors_simple', __('Simple'), __('Another system connected automatically, e.g. a payment gateway or SMS service.'), '0') ?>
@@ -231,17 +220,7 @@ require __DIR__ . '/includes/layout-start.php';
 
             <div class="stack" data-show-for="size=fp" <?= $method !== 'fp' ? 'hidden' : '' ?>>
                 <p class="small muted"><?= e(__('IFPUG function points (ISO/IEC 20926). Enter the unadjusted total, or the counts by function type and complexity.')) ?></p>
-                <?= $help(
-                    $p(__('Function points measure what a system does for its users, counted with formal rules. They are usually counted by a trained person. If nobody has counted them, go back and choose use cases.'),
-                       __('"Unadjusted" is the total before the optional adjustment for 14 general system characteristics. Most counts report this number.'),
-                       __('The five kinds of function, with examples from a room booking system:'))
-                    . $ul(__('Internal logical files (ILF): groups of data the system keeps itself, e.g. rooms, bookings, users.'),
-                          __('External interface files (EIF): data it only reads from another system, e.g. the staff list from HR.'),
-                          __('External inputs (EI): forms or imports that add, change or delete data, e.g. the booking form.'),
-                          __('External outputs (EO): reports or messages with calculations, e.g. a monthly usage report.'),
-                          __('External inquiries (EQ): simple look-ups without calculations, e.g. searching for a free room.'))
-                    . $p(__('Low, average and high depend on how many data fields and files each function involves, using the IFPUG tables. If unsure, count it as average.'))
-                ) ?>
+                <?= help_function_points() ?>
                 <?= $numField('fp_unadjusted', __('Unadjusted function points (total)'), __('If you have a total, the counts below are ignored.')) ?>
                 <div class="table-wrap" tabindex="0" role="region" aria-label="<?= e(__('Function points (FP)')) ?>">
                     <table class="table">
