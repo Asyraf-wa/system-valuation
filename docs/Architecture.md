@@ -144,4 +144,4 @@ docs/           PROPOSAL, REFERENCES, PRD, Architecture, design
 - Ujian silang PHP ↔ Python: `research/crosscheck.py` mengira semula secara bebas; `tests/CrossCheckTest.php` mesti sepadan.
 - Diuji pada PHP 8.1 dan 8.3 (Docker).
 - Web: `tests/WebTest.php` menjalankan pelayan PHP terbina dan melalui setiap halaman (BM/EN), borang anggaran, import JSON, CSRF dan sumbangan. `tests/WebI18nTest.php` memastikan setiap teks ada terjemahan BM.
-- Belum: ujian axe-core dan Lighthouse CTP-Theme (perlu Node).
+- Pelayar: `bin/ui-test.sh` (Docker, imej Playwright) menjalankan axe-core (WCAG 2.2 AA) pada setiap halaman × tema × aksen × lebar, termasuk laporan penuh, dan `bin/ui-test.sh lighthouse` (bajet: mudah alih ≥ 90, desktop ≥ 95; kebolehcapaian, amalan terbaik dan SEO = 100). Diadaptasi daripada alat ujian CTP-Theme. Lighthouse belum mengukur `report.php`, kerana halaman itu perlu sesi.

@@ -151,7 +151,7 @@ $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
             <p class="card-description"><?= e(__('Every step, its formula and its source. Numbers in references refer to the project reference list.')) ?></p>
         </div>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="trace-title">
         <table class="table sv-trace">
             <thead><tr><th scope="col"><?= e(__('Step')) ?></th><th scope="col"><?= e(__('Formula')) ?></th><th scope="col" class="num"><?= e(__('Result')) ?></th><th scope="col"><?= e(__('Source')) ?></th></tr></thead>
             <tbody>

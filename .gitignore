@@ -38,3 +38,5 @@ desktop.ini
 # Brand builder dependencies (bin/brand.sh)
 tools/brand/node_modules/
 tools/brand/package-lock.json
+tests/ui/node_modules/
+tests/ui/package-lock.json

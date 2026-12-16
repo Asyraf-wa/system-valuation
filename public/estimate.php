@@ -188,7 +188,7 @@ require __DIR__ . '/includes/layout-start.php';
             <div class="stack" data-show-for="size=fp" <?= $method !== 'fp' ? 'hidden' : '' ?>>
                 <p class="small muted"><?= e(__('IFPUG function points (ISO/IEC 20926). Enter the unadjusted total, or the counts by function type and complexity.')) ?></p>
                 <?= $numField('fp_unadjusted', __('Unadjusted function points (total)'), __('If you have a total, the counts below are ignored.')) ?>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0" role="region" aria-label="<?= e(__('Function points (FP)')) ?>">
                     <table class="table">
                         <caption class="sr-only"><?= e(__('Function counts by type and complexity')) ?></caption>
                         <thead><tr><th scope="col"><?= e(__('Function type')) ?></th><th scope="col"><?= e(__('Low')) ?></th><th scope="col"><?= e(__('Average')) ?></th><th scope="col"><?= e(__('High')) ?></th></tr></thead>

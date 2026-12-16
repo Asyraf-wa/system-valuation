@@ -14,7 +14,7 @@ Licensing overview:
   the MIT License (public/LICENSE-CTP-Theme.txt). docs/design.md is copied from
   the same theme under the same licence. Changes made for system-valuation are
   licensed under Apache-2.0. tools/brand/build.mjs (logo and icon builder,
-  run by bin/brand.sh) and the CTP-Theme mark used in the Costra logo come
+  run by bin/brand.sh), the browser tests in tests/ui/ (run by bin/ui-test.sh) and the CTP-Theme mark used in the Costra logo come
   from the same theme under the same licence.
 - Fonts, icons and Chart.js bundled with the theme keep their own licences:
   see public/THIRD-PARTY-NOTICES.md.

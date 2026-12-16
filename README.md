@@ -66,6 +66,16 @@ Ujian:
 docker run --rm -v "$PWD":/app -w /app php:8.3-cli php tests/run.php
 ```
 
+Ujian pelayar (axe-core dan Lighthouse, dalam Docker):
+
+```bash
+bin/ui-test.sh
+```
+
+```bash
+bin/ui-test.sh lighthouse
+```
+
 Format input: lihat contoh dalam [examples/](examples/) dan [docs/Architecture.md](docs/Architecture.md) §3.4. Model dan ketepatannya: [models/README.md](models/README.md), [research/README.md](research/README.md).
 
 ## Rancangan

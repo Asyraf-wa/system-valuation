@@ -153,3 +153,6 @@
         display: none;
     }
 }
+
+/* Keep the first checkbox in an accordion clear of the summary (WCAG 2.2 target size). */
+.accordion-body > .check:first-child { margin-top: 8px; }

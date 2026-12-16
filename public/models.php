@@ -18,7 +18,7 @@ require __DIR__ . '/includes/layout-start.php';
 </div>
 
 <section class="card">
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="<?= e(__('Models')) ?>">
         <table class="table">
             <thead>
                 <tr>

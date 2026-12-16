@@ -48,7 +48,7 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Web: wizard dan laporan (F1, F9), BM/EN (F10), simpan di pelayar dan import/eksport JSON
 - [x] Web: borang sumbangan (F15) + ujian hujung ke hujung
 - [x] Nama aplikasi: Costra (*cost strategy*). Logo, ikon dan imej pratonton pautan dijana dengan `bin/brand.sh` (Docker), menggunakan tanda CTP-Theme
-- [ ] Ujian axe-core dan Lighthouse (alat CTP-Theme, perlu Node)
+- [x] Ujian axe-core (336 semakan, 0 isu) dan Lighthouse (prestasi 99 mudah alih, 100 desktop; lain-lain 100): `bin/ui-test.sh`
 - [ ] Laporan PDF (F9): buat masa ini guna cetak pelayar
 
 ## Fasa 3: Penilaian

@@ -1,0 +1,9 @@
+{
+    "private": true,
+    "type": "module",
+    "description": "Browser tests for the Costra web UI (from CTP-Theme). Run them with bin/ui-test.sh (Docker, nothing to install).",
+    "dependencies": {
+        "axe-core": "4.10.2",
+        "playwright": "1.49.0"
+    }
+}
