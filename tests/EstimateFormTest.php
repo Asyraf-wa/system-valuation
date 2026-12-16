@@ -22,6 +22,28 @@ return [
             }
         }
     },
+    'UCP list mode: named rows become counts and lists, and come back on edit' => function (): void {
+        $form = ['build_category' => 'traditional', 'size_method' => 'ucp', 'ucp_entry' => 'list', 'rate_low' => '50',
+            'actor_name' => ['Student', '', 'SMS gateway'], 'actor_type' => ['complex', 'complex', 'simple'],
+            'usecase_name' => ['Log in', 'Book a room', '  '], 'usecase_type' => ['simple', 'average', 'complex']];
+        $r = EstimateForm::toInput($form);
+        assert_same([], $r['errors']);
+        $ucp = $r['input']['size']['ucp'];
+        assert_same(['simple' => 1, 'average' => 0, 'complex' => 1], $ucp['actors'], 'empty names are ignored');
+        assert_same(['simple' => 1, 'average' => 1, 'complex' => 0], $ucp['use_cases']);
+        assert_same([['name' => 'Student', 'type' => 'complex'], ['name' => 'SMS gateway', 'type' => 'simple']], $ucp['actor_list']);
+        (new Valuator(ModelRepository::default()))->run($r['input']);
+        $back = EstimateForm::fromInput($r['input']);
+        assert_same('list', $back['ucp_entry']);
+        assert_same(['Log in', 'Book a room'], $back['usecase_name']);
+        assert_same($ucp, EstimateForm::toInput($back)['input']['size']['ucp']);
+    },
+    'UCP list mode: needs a named use case and known types' => function (): void {
+        $r = EstimateForm::toInput(['build_category' => 'traditional', 'size_method' => 'ucp', 'ucp_entry' => 'list', 'rate_low' => '50',
+            'actor_name' => ['Admin'], 'actor_type' => ['huge'], 'usecase_name' => [''], 'usecase_type' => ['simple']]);
+        assert_same('invalid_option', $r['errors']['actor_list'] ?? null);
+        assert_same('size_required', $r['errors']['usecase_list'] ?? null);
+    },
     'minimal UCP form: defaults left to the engine, which warns' => function (): void {
         $r = EstimateForm::toInput(['build_category' => 'traditional', 'size_method' => 'ucp', 'usecases_average' => '5', 'actors_complex' => '2', 'rate_low' => '50']);
         assert_same([], $r['errors']);

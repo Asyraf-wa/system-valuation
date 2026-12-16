@@ -94,6 +94,31 @@ $fileName = preg_replace('/[^a-z0-9]+/', '-', strtolower($name)) ?: 'estimate';
     </div>
 </section>
 
+<?php
+$ucpIn = $in['size']['ucp'] ?? [];
+$lists = [
+    [__('Who uses the system'), $ucpIn['actor_list'] ?? null, ['complex' => __('person using screens'), 'simple' => __('system, automatic'), 'average' => __('other link')]],
+    [__('What they do with it'), $ucpIn['use_case_list'] ?? null, ['simple' => __('short'), 'average' => __('medium'), 'complex' => __('long')]],
+];
+if (($in['size']['method'] ?? '') === 'ucp' && is_array($ucpIn['use_case_list'] ?? null)): ?>
+<section class="card" aria-labelledby="counted-title">
+    <div class="card-header"><div><h2 class="card-title" id="counted-title"><?= e(__('What was counted')) ?></h2>
+        <p class="card-description"><?= e(__('The size comes from these lists. Check that nothing important is missing: a missing task makes the estimate too low.')) ?></p></div></div>
+    <div class="card-body grid grid-2" style="gap: 16px">
+        <?php foreach ($lists as [$heading, $items, $levels]): if (!is_array($items)) continue; ?>
+            <div>
+                <h3 class="strong"><?= e($heading) ?> <span class="muted">(<?= count($items) ?>)</span></h3>
+                <ul class="sv-counted">
+                    <?php foreach ($items as $item): ?>
+                        <li><span><?= e((string) ($item['name'] ?? '')) ?></span><span class="badge badge-secondary"><?= e($levels[$item['type'] ?? ''] ?? (string) ($item['type'] ?? '')) ?></span></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
+
 <section class="grid grid-4" aria-label="<?= e(__('Key figures')) ?>">
     <div class="card card-body">
         <div class="stat-label"><?= e(__('Suggested price')) ?><span class="stat-icon"><?= icon('wallet') ?></span></div>

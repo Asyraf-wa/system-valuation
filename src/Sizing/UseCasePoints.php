@@ -65,6 +65,8 @@ final class UseCasePoints
     public static function calculate(array $in, Trace $trace, array &$warnings): float
     {
         $e = new Errors();
+        $actorNames = self::listed($in, 'actor_list', 'actors', $e);
+        $useCaseNames = self::listed($in, 'use_case_list', 'use_cases', $e);
         $actors = self::weighted($in['actors'] ?? null, self::ACTOR_WEIGHTS, 'size.ucp.actors', $e);
         $useCases = self::weighted($in['use_cases'] ?? null, self::USE_CASE_WEIGHTS, 'size.ucp.use_cases', $e);
         $tcf = self::factor($in, 'tcf', 'technical_factors', self::TECHNICAL_FACTORS, self::TCF_RANGE, 0.6, 0.01, $e, $warnings);
@@ -76,8 +78,8 @@ final class UseCasePoints
 
         $ucp = ($actors['total'] + $useCases['total']) * $tcf['value'] * $ecf['value'];
 
-        $trace->add('size.ucp.uaw', 'UAW = 1*simple + 2*average + 3*complex actors', $actors['counts'], $actors['total'], self::SOURCE);
-        $trace->add('size.ucp.uucw', 'UUCW = 5*simple + 10*average + 15*complex use cases', $useCases['counts'], $useCases['total'], self::SOURCE);
+        $trace->add('size.ucp.uaw', 'UAW = 1*simple + 2*average + 3*complex actors', $actors['counts'] + ($actorNames !== null ? ['names' => $actorNames] : []), $actors['total'], self::SOURCE);
+        $trace->add('size.ucp.uucw', 'UUCW = 5*simple + 10*average + 15*complex use cases', $useCases['counts'] + ($useCaseNames !== null ? ['names' => $useCaseNames] : []), $useCases['total'], self::SOURCE);
         $trace->add('size.ucp.tcf', $tcf['formula'], $tcf['inputs'], round($tcf['value'], 4), self::SOURCE);
         $trace->add('size.ucp.ecf', $ecf['formula'], $ecf['inputs'], round($ecf['value'], 4), self::SOURCE);
         $trace->add('size.ucp.total', 'UCP = (UAW + UUCW) * TCF * ECF', [], round($ucp, 2), self::SOURCE);
@@ -125,6 +127,51 @@ final class UseCasePoints
      * @param array<string, int> $weights
      * @return array{counts: array<string, int>, total: int}
      */
+    /**
+     * Optional named list (e.g. actor_list: [{name: "Student", type: "complex"}, ...]), so a report can
+     * show what was counted. When the matching counts are also given, they must agree with the list;
+     * when they are missing, they are taken from the list. Returns names grouped by level, or null.
+     *
+     * @param array<string, mixed> $in size.ucp, updated in place with counts from the list
+     * @return array<string, list<string>>|null
+     */
+    private static function listed(array &$in, string $listKey, string $countKey, Errors $e): ?array
+    {
+        if (!array_key_exists($listKey, $in)) {
+            return null;
+        }
+        $path = "size.ucp.$listKey";
+        if (!is_array($in[$listKey]) || !array_is_list($in[$listKey])) {
+            $e->add("$path must be a list of {name, type}");
+            return null;
+        }
+        $names = array_fill_keys(array_keys(self::ACTOR_WEIGHTS), []);
+        foreach ($in[$listKey] as $i => $item) {
+            $name = is_array($item) ? ($item['name'] ?? null) : null;
+            $type = is_array($item) ? ($item['type'] ?? null) : null;
+            if (!is_string($name) || trim($name) === '' || mb_strlen($name) > 200) {
+                $e->add("{$path}[$i].name must be text of 1 to 200 characters");
+                continue;
+            }
+            if (!is_string($type) || !isset($names[$type])) {
+                $e->add("{$path}[$i].type must be one of simple, average, complex");
+                continue;
+            }
+            $names[$type][] = trim($name);
+        }
+        $counts = array_map('count', $names);
+        if (!isset($in[$countKey])) {
+            $in[$countKey] = $counts;
+        } elseif (is_array($in[$countKey])) {
+            foreach ($counts as $level => $n) {
+                if ((int) ($in[$countKey][$level] ?? 0) !== $n) {
+                    $e->add("size.ucp.$countKey.$level does not match $path ($n)");
+                }
+            }
+        }
+        return $names;
+    }
+
     private static function weighted(mixed $in, array $weights, string $path, Errors $e): array
     {
         if (!is_array($in)) {

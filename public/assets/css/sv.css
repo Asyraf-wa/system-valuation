@@ -200,3 +200,68 @@
     text-transform: none;
     letter-spacing: 0;
 }
+
+/* Worked example steps (methods.php) */
+.sv-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+}
+.sv-steps li {
+    display: grid;
+    gap: 6px;
+    padding-left: 14px;
+    border-left: 2px solid var(--border);
+}
+.sv-steps p {
+    margin: 0;
+}
+
+/* Named rows in the UCP list mode (estimate.php) */
+.sv-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+}
+@media (max-width: 640px) {
+    .sv-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .sv-row .select {
+        grid-column: 1;
+        grid-row: 2;
+    }
+    .sv-row .btn-icon {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+.sv-count-summary {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--foreground);
+}
+.sv-count-summary:empty {
+    display: none;
+}
+
+/* "What was counted" lists (report.php) */
+.sv-counted {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+}
+.sv-counted li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}

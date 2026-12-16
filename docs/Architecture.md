@@ -91,7 +91,7 @@ Kontrak input `system-valuation/input@0.1` (lihat [examples/](../examples/)):
 | `project.build_category` | ya | `traditional`, `ai_assisted`, `ai_generated` |
 | `project.effort_multiplier` | | Pengganda usaha sendiri (menggantikan lalai model) |
 | `size.method` | ya | `ucp`, `fp`, `loc` |
-| `size.ucp` | | `actors{simple,average,complex}`, `use_cases{…}`; faktor sebagai `technical_factors` dan `environmental_factors` (penilaian 0–5, lalai 3), **atau** `tcf` dan `ecf` terus. Faktor boleh diberi sebagai senarai mengikut susunan T1–T13 / E1–E8, atau objek berkunci kod (`T1`) atau nama (`distributed_system`). Bentuk berkunci lebih selamat kerana susunan faktor persekitaran berbeza antara sumber. Senarai kod dan nama: `UseCasePoints::TECHNICAL_FACTORS` dan `ENVIRONMENTAL_FACTORS`. |
+| `size.ucp` | | `actors{simple,average,complex}`, `use_cases{…}`; faktor sebagai `technical_factors` dan `environmental_factors` (penilaian 0–5, lalai 3), **atau** `tcf` dan `ecf` terus. Faktor boleh diberi sebagai senarai mengikut susunan T1–T13 / E1–E8, atau objek berkunci kod (`T1`) atau nama (`distributed_system`). Bentuk berkunci lebih selamat kerana susunan faktor persekitaran berbeza antara sumber. Senarai kod dan nama: `UseCasePoints::TECHNICAL_FACTORS` dan `ENVIRONMENTAL_FACTORS`. Pilihan: `actor_list` dan `use_case_list`, senarai `{name, type}` (type = `simple`/`average`/`complex`) supaya laporan menunjukkan apa yang dikira; jika kiraan juga diberi, ia mesti sepadan dengan senarai. |
 | `size.fp` | | `ilf/eif/ei/eo/eq{low,average,high}` atau `unadjusted` |
 | `size.loc` | | `kloc` atau `scc` (output `scc --format json`) |
 | `cost.rate_myr_hour` | ya | nombor atau `{low, high}` |

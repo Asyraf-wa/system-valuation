@@ -12,11 +12,55 @@
         "average": 0,
         "complex": 3
       },
+      "actor_list": [
+        {
+          "name": "Pelajar",
+          "type": "complex"
+        },
+        {
+          "name": "Pensyarah",
+          "type": "complex"
+        },
+        {
+          "name": "Admin fakulti",
+          "type": "complex"
+        },
+        {
+          "name": "Perkhidmatan emel",
+          "type": "simple"
+        }
+      ],
       "use_cases": {
         "simple": 3,
         "average": 3,
         "complex": 0
       },
+      "use_case_list": [
+        {
+          "name": "Log masuk",
+          "type": "simple"
+        },
+        {
+          "name": "Cari bilik kosong",
+          "type": "simple"
+        },
+        {
+          "name": "Lihat tempahan saya",
+          "type": "simple"
+        },
+        {
+          "name": "Tempah bilik",
+          "type": "average"
+        },
+        {
+          "name": "Batal tempahan",
+          "type": "average"
+        },
+        {
+          "name": "Lulus atau tolak tempahan",
+          "type": "average"
+        }
+      ],
       "technical_factors": [
         3,
         3,

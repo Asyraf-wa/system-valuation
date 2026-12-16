@@ -84,4 +84,46 @@
             listEl.appendChild(node);
         });
     }
+
+    // ---- Named rows (UCP list mode): add, remove, and count them live ----
+    function countRows() {
+        var out = document.querySelector('[data-ucp-summary]');
+        if (!out) return;
+        var n = { actor: { simple: 0, average: 0, complex: 0 }, usecase: { simple: 0, average: 0, complex: 0 } };
+        ['actor', 'usecase'].forEach(function (prefix) {
+            document.querySelectorAll('[data-rows="' + prefix + '"] [data-row]').forEach(function (row) {
+                var name = row.querySelector('input').value.trim();
+                var type = row.querySelector('select').value;
+                if (name !== '' && n[prefix][type] !== undefined) n[prefix][type]++;
+            });
+        });
+        var values = { people: n.actor.complex, systems: n.actor.simple, other: n.actor.average,
+            short: n.usecase.simple, medium: n.usecase.average, long: n.usecase.complex };
+        out.textContent = out.dataset.ucpSummary.replace(/:(people|systems|other|short|medium|long)\b/g, function (m, k) { return values[k]; });
+    }
+    document.querySelectorAll('[data-add-row]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var prefix = btn.dataset.addRow;
+            var tpl = document.querySelector('template[data-row-template="' + prefix + '"]');
+            var list = document.querySelector('[data-rows="' + prefix + '"]');
+            if (!tpl || !list) return;
+            list.appendChild(tpl.content.cloneNode(true));
+            var rows = list.querySelectorAll('[data-row]');
+            rows[rows.length - 1].querySelector('input').focus();
+            countRows();
+        });
+    });
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-remove-row]');
+        if (!btn) return;
+        var row = btn.closest('[data-row]');
+        var list = row.parentElement;
+        var addBtn = document.querySelector('[data-add-row="' + list.dataset.rows + '"]');
+        row.remove();
+        if (addBtn) addBtn.focus();
+        countRows();
+    });
+    document.addEventListener('input', function (ev) { if (ev.target.closest('[data-row]')) countRows(); });
+    document.addEventListener('change', function (ev) { if (ev.target.closest('[data-row]')) countRows(); });
+    countRows();
 })();

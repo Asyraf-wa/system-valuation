@@ -86,6 +86,11 @@ return [
             }
         }
         assert_same(404, $c->request('GET', 'includes/config.php')['status'], 'private folder blocked');
+        // The worked example on the methods page uses the engine's own numbers.
+        $methods = $c->request('GET', 'methods.php?lang=ms')['body'];
+        foreach (['Contoh kiraan: sistem tempahan bilik', '1 × 1 + 3 × 3 = 10', '46.3 × 20', 'RM 78,244'] as $needle) {
+            assert_true(str_contains($methods, $needle), "methods example shows $needle");
+        }
     },
     'estimate form: errors shown, then a valid estimate redirects to the report' => function () use ($base): void {
         $c = new WebClient($base);
@@ -105,6 +110,25 @@ return [
             assert_true(str_contains($report['body'], $needle), "report shows $needle");
         }
         assert_true(str_contains($report['body'], 'id="estimate-input"'), 'input embedded for download');
+
+        // List mode: named rows are counted on the server and shown in the report.
+        $page = $c->request('GET', 'estimate.php?lang=ms');
+        assert_true(str_contains($page['body'], 'Senaraikan mengikut nama'), 'list mode offered');
+        $token = $c->token($page['body']);
+        $empty = $c->request('POST', 'estimate.php', ['_token' => $token, '_action' => 'calculate', 'build_category' => 'traditional', 'size_method' => 'ucp',
+            'ucp_entry' => 'list', 'usecase_name' => [''], 'usecase_type' => ['average'], 'rate_low' => '50']);
+        assert_true(str_contains($empty['body'], 'Tambah sekurang-kurangnya satu tugas'), 'list needs a task');
+        $listed = $c->request('POST', 'estimate.php', ['_token' => $token, '_action' => 'calculate', 'build_category' => 'traditional', 'size_method' => 'ucp',
+            'ucp_entry' => 'list', 'actor_name' => ['Pelajar', 'Gerbang bayaran'], 'actor_type' => ['complex', 'simple'],
+            'usecase_name' => ['Log masuk', 'Tempah bilik'], 'usecase_type' => ['simple', 'average'], 'rate_low' => '50']);
+        assert_same(303, $listed['status']);
+        $rep2 = $c->request('GET', 'report.php')['body'];
+        assert_no_php_error($rep2, 'report (list mode)');
+        foreach (['Apa yang dikira', 'Gerbang bayaran', 'Tempah bilik'] as $needle) {
+            assert_true(str_contains($rep2, $needle), "list report shows $needle");
+        }
+        $edit = $c->request('GET', 'estimate.php?edit=1')['body'];
+        assert_true(str_contains($edit, 'value="Tempah bilik"'), 'rows come back on edit');
     },
     'example and JSON import open the report' => function () use ($base, $root): void {
         $c = new WebClient($base);

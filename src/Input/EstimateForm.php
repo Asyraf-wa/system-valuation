@@ -39,7 +39,22 @@ final class EstimateForm
 
         $method = $s('size_method');
         $size = ['method' => $method];
-        if ($method === 'ucp') {
+        if ($method === 'ucp' && $s('ucp_entry') === 'list') {
+            // Named rows: actor_name[] + actor_type[], usecase_name[] + usecase_type[]. Rows without a name are ignored.
+            $ucp = [
+                'actor_list' => self::rows($f, 'actor', 'actor_list', $errors),
+                'use_case_list' => self::rows($f, 'usecase', 'usecase_list', $errors),
+            ];
+            foreach (['actors' => 'actor_list', 'use_cases' => 'use_case_list'] as $countKey => $listKey) {
+                $ucp[$countKey] = array_fill_keys(self::LEVELS_UCP, 0);
+                foreach ($ucp[$listKey] as $row) {
+                    $ucp[$countKey][$row['type']]++;
+                }
+            }
+            if ($ucp['use_case_list'] === [] && !isset($errors['usecase_list'])) {
+                $errors['usecase_list'] = 'size_required';
+            }
+        } elseif ($method === 'ucp') {
             $ucp = ['actors' => [], 'use_cases' => []];
             foreach (self::LEVELS_UCP as $lvl) {
                 $ucp['actors'][$lvl] = self::int($s("actors_$lvl"), "actors_$lvl", $errors, 0, 100000) ?? 0;
@@ -48,6 +63,8 @@ final class EstimateForm
             if (array_sum($ucp['use_cases']) === 0 && !self::anyError($errors, 'usecases_')) {
                 $errors['usecases_simple'] = 'size_required';
             }
+        }
+        if ($method === 'ucp') {
             if ($s('rate_factors') === '1') {
                 foreach (['technical_factors' => UseCasePoints::TECHNICAL_FACTORS, 'environmental_factors' => UseCasePoints::ENVIRONMENTAL_FACTORS] as $key => $factors) {
                     foreach (array_keys($factors) as $code) {
@@ -197,6 +214,15 @@ final class EstimateForm
                 $f["actors_$lvl"] = $str($sz['actors'][$lvl] ?? '');
                 $f["usecases_$lvl"] = $str($sz['use_cases'][$lvl] ?? '');
             }
+            $f['ucp_entry'] = isset($sz['use_case_list']) ? 'list' : 'counts';
+            foreach (['actor' => 'actor_list', 'usecase' => 'use_case_list'] as $prefix => $listKey) {
+                $f["{$prefix}_name"] = [];
+                $f["{$prefix}_type"] = [];
+                foreach (is_array($sz[$listKey] ?? null) ? $sz[$listKey] : [] as $row) {
+                    $f["{$prefix}_name"][] = $str($row['name'] ?? '');
+                    $f["{$prefix}_type"][] = $str($row['type'] ?? '');
+                }
+            }
             foreach (['technical_factors' => UseCasePoints::TECHNICAL_FACTORS, 'environmental_factors' => UseCasePoints::ENVIRONMENTAL_FACTORS] as $key => $factors) {
                 $ratings = $sz[$key] ?? null;
                 if (!is_array($ratings)) {
@@ -293,6 +319,31 @@ final class EstimateForm
             return null;
         }
         return $v;
+    }
+
+    /**
+     * Named rows from parallel arrays "{$prefix}_name[]" and "{$prefix}_type[]".
+     *
+     * @return list<array{name: string, type: string}>
+     */
+    private static function rows(array $f, string $prefix, string $errorKey, array &$errors): array
+    {
+        $names = is_array($f["{$prefix}_name"] ?? null) ? array_values($f["{$prefix}_name"]) : [];
+        $types = is_array($f["{$prefix}_type"] ?? null) ? array_values($f["{$prefix}_type"]) : [];
+        $rows = [];
+        foreach ($names as $i => $name) {
+            $name = is_string($name) ? trim($name) : '';
+            if ($name === '') {
+                continue;
+            }
+            $type = is_string($types[$i] ?? null) ? $types[$i] : '';
+            if (!in_array($type, self::LEVELS_UCP, true)) {
+                $errors[$errorKey] = 'invalid_option';
+                continue;
+            }
+            $rows[] = ['name' => mb_substr($name, 0, 120), 'type' => $type];
+        }
+        return $rows;
     }
 
     /** @param array<string, string> $errors */

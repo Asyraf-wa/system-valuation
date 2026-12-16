@@ -47,9 +47,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $form = EstimateForm::fromInput($in);
         $tryRun($in);
     } else {
-        $form = array_map(fn ($v) => is_string($v) ? $v : '', $_POST);
+        // Strings, plus the named-row arrays of the UCP list mode (actor_name[], usecase_type[], …).
+        $form = array_map(fn ($v) => is_string($v) ? $v : (is_array($v) ? array_values(array_map(fn ($x) => is_string($x) ? $x : '', $v)) : ''), $_POST);
         $result = EstimateForm::toInput($form);
         $errors = array_map(fn ($code) => error_text($code), $result['errors']);
+        if (($result['errors']['usecase_list'] ?? '') === 'size_required') {
+            $errors['usecase_list'] = __('Add at least one task, with a name.');
+        }
         if (!$errors) {
             $tryRun($result['input']);
         }
@@ -64,6 +68,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $v = fn (string $k, string $default = '') => e($form[$k] ?? $default);
 $checked = fn (string $k, string $value, string $default = '') => (($form[$k] ?? $default) === $value) ? 'checked' : '';
 $method = $form['size_method'] ?? 'ucp';
+$ucpEntry = $form['ucp_entry'] ?? 'list';
+
+/** Rows for the UCP list mode: [name, type] pairs from the form, or empty starter rows. */
+$listRows = function (string $prefix, string $defaultType, int $starter) use ($form): array {
+    $names = is_array($form["{$prefix}_name"] ?? null) ? $form["{$prefix}_name"] : [];
+    $types = is_array($form["{$prefix}_type"] ?? null) ? $form["{$prefix}_type"] : [];
+    $rows = [];
+    foreach ($names as $i => $name) {
+        $rows[] = [$name, $types[$i] ?? $defaultType];
+    }
+    return $rows ?: array_fill(0, $starter, ['', $defaultType]);
+};
+$actorTypes = ['complex' => __('A kind of person using screens'), 'simple' => __('Another system, connected automatically'), 'average' => __('Other link (rare)')];
+$taskTypes = ['simple' => __('Short: 3 steps or fewer'), 'average' => __('Medium: 4 to 7 steps'), 'complex' => __('Long: more than 7 steps')];
+/** One named row: name input, type select and a remove button. */
+$row = function (string $prefix, array $types, string $nameLabel, string $typeLabel, string $placeholder, string $name = '', string $type = ''): string {
+    $opts = '';
+    foreach ($types as $value => $label) {
+        $opts .= '<option value="' . e($value) . '"' . ($value === $type ? ' selected' : '') . '>' . e($label) . '</option>';
+    }
+    return '<div class="sv-row" data-row>'
+        . '<input class="input" name="' . $prefix . '_name[]" value="' . e($name) . '" maxlength="120" placeholder="' . e($placeholder) . '" aria-label="' . e($nameLabel) . '">'
+        . '<select class="select" name="' . $prefix . '_type[]" aria-label="' . e($typeLabel) . '">' . $opts . '</select>'
+        . '<button class="btn btn-ghost btn-icon" type="button" data-remove-row aria-label="' . e(__('Remove this row')) . '">' . icon('x') . '</button>'
+        . '</div>';
+};
 
 /** A labelled number input. */
 $numField = function (string $name, string $label, string $hint = '', string $placeholder = '', string $suffix = '') use ($v, $errors): string {
@@ -179,17 +209,53 @@ require __DIR__ . '/includes/layout-start.php';
             <div class="stack" data-show-for="size=ucp" <?= $method !== 'ucp' ? 'hidden' : '' ?>>
                 <p class="small muted"><?= e(__('Two lists: who uses the system (actors) and what they do with it (use cases). Method: Karner (1993).')) ?></p>
                 <?= help_use_cases() ?>
-                <h3 class="strong"><?= e(__('Actors: who uses the system')) ?></h3>
-                <div class="grid grid-3" style="gap: 16px">
-                    <?= $numField('actors_simple', __('Simple'), __('Another system connected automatically, e.g. a payment gateway or SMS service.'), '0') ?>
-                    <?= $numField('actors_average', __('Average'), __('Another system linked through files or an older connection, or a person using a command line. Rare.'), '0') ?>
-                    <?= $numField('actors_complex', __('Complex'), __('A kind of person using screens, e.g. student, admin, customer.'), '0') ?>
+                <fieldset class="field fieldset">
+                    <legend class="label"><?= e(__('How do you want to count?')) ?></legend>
+                    <div class="row" style="gap: 8px 20px; flex-wrap: wrap">
+                        <label class="check"><input type="radio" name="ucp_entry" value="list" <?= $ucpEntry === 'list' ? 'checked' : '' ?> data-toggle-group="ucp_entry"> <?= e(__('List them by name (easiest)')) ?></label>
+                        <label class="check"><input type="radio" name="ucp_entry" value="counts" <?= $ucpEntry === 'counts' ? 'checked' : '' ?> data-toggle-group="ucp_entry"> <?= e(__('I already have the counts')) ?></label>
+                    </div>
+                </fieldset>
+
+                <div class="stack" data-show-for="ucp_entry=list" <?= $ucpEntry !== 'list' ? 'hidden' : '' ?>>
+                    <div class="stack" style="gap: 8px">
+                        <h3 class="strong"><?= e(__('Who uses the system?')) ?></h3>
+                        <p class="small muted"><?= e(__('One row for each kind of user, and for each other system it connects to. Actors only add a little to the size, so a rough list is fine.')) ?></p>
+                        <div class="stack" style="gap: 8px" data-rows="actor">
+                            <?php foreach ($listRows('actor', 'complex', 2) as [$n, $t]): ?><?= $row('actor', $actorTypes, __('Name of the user or system'), __('What kind of actor'), __('e.g. Student'), $n, $t) ?><?php endforeach; ?>
+                        </div>
+                        <template data-row-template="actor"><?= $row('actor', $actorTypes, __('Name of the user or system'), __('What kind of actor'), __('e.g. Student'), '', 'complex') ?></template>
+                        <div><button class="btn btn-outline btn-sm" type="button" data-add-row="actor"><?= icon('plus') ?> <?= e(__('Add a user or system')) ?></button></div>
+                        <?= field_error($errors, 'actor_list') ?>
+                    </div>
+                    <div class="stack" style="gap: 8px">
+                        <h3 class="strong"><?= e(__('What do they do with it?')) ?></h3>
+                        <p class="small muted"><?= e(__('One row for each task a user can do, e.g. "Book a room". Count the steps: each time the user does something and the system responds is one step. This is the main part of the size.')) ?></p>
+                        <div class="stack" style="gap: 8px" data-rows="usecase">
+                            <?php foreach ($listRows('usecase', 'average', 3) as [$n, $t]): ?><?= $row('usecase', $taskTypes, __('Task name'), __('How many steps'), __('e.g. Book a room'), $n, $t) ?><?php endforeach; ?>
+                        </div>
+                        <template data-row-template="usecase"><?= $row('usecase', $taskTypes, __('Task name'), __('How many steps'), __('e.g. Book a room'), '', 'average') ?></template>
+                        <div><button class="btn btn-outline btn-sm" type="button" data-add-row="usecase"><?= icon('plus') ?> <?= e(__('Add a task')) ?></button></div>
+                        <?= field_error($errors, 'usecase_list') ?>
+                    </div>
+                    <p class="small sv-count-summary" data-ucp-summary="<?= e(__('Counted: :people kinds of people, :systems other systems, :other other links · :short short, :medium medium and :long long tasks.')) ?>" aria-live="polite"></p>
                 </div>
-                <h3 class="strong"><?= e(__('Use cases: what users do with it')) ?></h3>
-                <div class="grid grid-3" style="gap: 16px">
-                    <?= $numField('usecases_simple', __('Simple'), __('3 steps or fewer, e.g. log in, view a list.'), '0') ?>
-                    <?= $numField('usecases_average', __('Average'), __('4 to 7 steps, e.g. make a booking, update a profile.'), '0') ?>
-                    <?= $numField('usecases_complex', __('Complex'), __('More than 7 steps, e.g. checkout with payment, a multi-level approval.'), '0') ?>
+
+                <div class="stack" data-show-for="ucp_entry=counts" <?= $ucpEntry !== 'counts' ? 'hidden' : '' ?>>
+                    <h3 class="strong"><?= e(__('Who uses the system?')) ?></h3>
+                    <p class="small muted"><?= e(__('Actors only add a little to the size, so a rough count is fine.')) ?></p>
+                    <div class="grid grid-3" style="gap: 16px">
+                        <?= $numField('actors_complex', __('Kinds of people using screens'), __('e.g. student, admin, customer. Count kinds, not people: 500 students are 1.'), '0') ?>
+                        <?= $numField('actors_simple', __('Other systems that connect automatically'), __('e.g. payment gateway, SMS service, e-mail service.'), '0') ?>
+                        <?= $numField('actors_average', __('Other links (rare)'), __('A system linked through files or an older connection, or a person using a command line. Usually 0.'), '0') ?>
+                    </div>
+                    <h3 class="strong"><?= e(__('What do they do with it?')) ?></h3>
+                    <p class="small muted"><?= e(__('Think of every task a user can do, then count them by length. This is the main part of the size.')) ?></p>
+                    <div class="grid grid-3" style="gap: 16px">
+                        <?= $numField('usecases_simple', __('Short tasks (3 steps or fewer)'), __('e.g. log in, view a list.'), '0') ?>
+                        <?= $numField('usecases_average', __('Medium tasks (4 to 7 steps)'), __('e.g. make a booking, update a profile.'), '0') ?>
+                        <?= $numField('usecases_complex', __('Long tasks (more than 7 steps)'), __('e.g. checkout with payment, a multi-level approval.'), '0') ?>
+                    </div>
                 </div>
                 <details class="accordion" <?= ($form['rate_factors'] ?? '') === '1' ? 'open' : '' ?>>
                     <summary><?= e(__('Fine-tune: how demanding the system is and how strong the team is (optional)')) ?></summary>

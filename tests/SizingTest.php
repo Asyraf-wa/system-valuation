@@ -96,6 +96,36 @@ return [
         assert_near(10.0, Loc::calculate(['scc' => $scc], new Trace(), $w));
         assert_near(10.0, Loc::calculate(['scc' => ['languageSummary' => $scc]], new Trace(), $w));
     },
+    'UCP named lists give the counts and appear in the trace' => function (): void {
+        $w = [];
+        $t = new Trace();
+        $ucp = UseCasePoints::calculate([
+            'actor_list' => [['name' => 'Student', 'type' => 'complex'], ['name' => 'E-mail service', 'type' => 'simple']],
+            'use_case_list' => [['name' => 'Log in', 'type' => 'simple'], ['name' => ' Book a room ', 'type' => 'average']],
+        ], $t, $w);
+        $named = UseCasePoints::calculate([
+            'actors' => ['simple' => 1, 'complex' => 1], 'use_cases' => ['simple' => 1, 'average' => 1],
+        ], new Trace(), $w);
+        assert_near($named, $ucp);
+        $steps = array_column($t->steps(), null, 'step');
+        assert_same(['simple' => ['E-mail service'], 'average' => [], 'complex' => ['Student']], $steps['size.ucp.uaw']['inputs']['names']);
+        assert_same(['Book a room'], $steps['size.ucp.uucw']['inputs']['names']['average'], 'names are trimmed');
+        assert_same(1, $steps['size.ucp.uucw']['inputs']['average']);
+    },
+    'UCP named lists must agree with counts and use known types' => function (): void {
+        $w = [];
+        assert_throws(ValidationException::class, fn () => UseCasePoints::calculate([
+            'use_cases' => ['simple' => 2], 'use_case_list' => [['name' => 'Log in', 'type' => 'simple']],
+        ], new Trace(), $w), 'does not match');
+        $e = assert_throws(ValidationException::class, fn () => UseCasePoints::calculate([
+            'actor_list' => [['name' => '', 'type' => 'complex'], ['name' => 'Admin', 'type' => 'huge']],
+            'use_case_list' => 'Log in',
+        ], new Trace(), $w));
+        $all = implode('; ', $e->errors);
+        foreach (['actor_list[0].name', 'actor_list[1].type', 'use_case_list must be a list'] as $needle) {
+            assert_true(str_contains($all, $needle), "error for $needle: $all");
+        }
+    },
     'LOC rejects bad scc' => function (): void {
         $w = [];
         assert_throws(ValidationException::class, fn () => Loc::calculate(['scc' => [['Name' => 'PHP']]], new Trace(), $w));
