@@ -121,4 +121,20 @@ Skrip ini melaksanakan langkah automatik dalam [prosedur anonimisasi](data-colle
 
 Tambah `--raw` untuk CSV semua sumbangan tanpa pembundaran, untuk analisis peribadi sahaja. Skrip ini tidak menulis ke `data/local/`: salin CSV ke situ sendiri selepas semakan manual.
 
+## 8. Menilai model dengan data tempatan
+
+Selepas semakan manual, salin CSV yang sudah disemak ke `data/local/projects.csv`, kemudian jalankan:
+
+```bash
+python3 research/evaluate.py
+```
+
+Skrip ini menguji setiap model pada projek tempatan, mengikut kategori binaan, dan memadankan model tempatan apabila ada sekurang-kurangnya 10 projek bagi satu cara ukuran saiz. Hasilnya ditulis ke `models/evaluation-local.json`, dan halaman **Model** memaparkannya. Commit fail itu bersama dataset, kemudian kemas kini pelayan.
+
+Untuk analisis peribadi sebelum dataset diterbitkan, guna eksport `--raw` dan tulis hasilnya di luar `models/`, supaya tidak tersiar:
+
+```bash
+python3 research/evaluate.py data/private/export/all-raw-YYYYMMDD.csv --out data/private/export/evaluation.json
+```
+
 **Penarikan diri.** Jika penyumbang memberi nombor rujukan, padam fail `C-….json` itu dan `.json` yang sama dalam sandaran, kemudian jalankan eksport semula.

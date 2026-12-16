@@ -55,10 +55,11 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [ ] Laporan PDF (F9): buat masa ini guna cetak pelayar
 
 ## Fasa 3: Penilaian
-- [ ] Skrip `research/`: kalibrasi, pengesahan silang
-- [ ] Metrik: MMRE, Pred(25), MAE, SA; liputan julat; ikut kategori pembinaan
-- [ ] Ujian silang PHP ↔ Python
-- [ ] Terbitkan model dikalibrasi tempatan dan halaman ketepatan (F16)
+- [x] Skrip `research/`: kalibrasi, pengesahan silang (`calibrate.py`, `crosscheck.py`); penilaian data tempatan (`evaluate.py`, diuji dengan data rekaan)
+- [x] Metrik: MMRE, Pred(25), MAE, SA; liputan julat; ikut kategori pembinaan; pengganda usaha AI dengan selang 95%
+- [x] Ujian silang PHP ↔ Python (`CrossCheckTest`, `EvaluationTest`)
+- [x] Halaman ketepatan (F16): bahagian "Ketepatan pada projek Malaysia" di halaman Model
+- [ ] Jalankan `research/evaluate.py` pada data rintis, kemudian terbitkan model dikalibrasi tempatan (perlukan data)
 
 ## Fasa 4: Penerbitan
 - [ ] Terbitkan dataset tempatan (lesen terbuka)

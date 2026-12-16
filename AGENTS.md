@@ -29,7 +29,7 @@ Status semasa: Fasa 2. Enjin PHP, model sementara, CLI dan UI web (`public/`, te
 - UI ikut [docs/design.md](docs/design.md): guna token CSS sahaja, semua teks melalui `__()`, BM dan EN.
 - Tambah atau kemas kini ujian bersama setiap perubahan enjin.
 - Jalankan ujian sebelum commit: `php tests/run.php` (atau melalui Docker, lihat README).
-- Selepas mengubah `research/` atau `models/`, jalankan `research/calibrate.py` dan `research/crosscheck.py`, kemudian ujian PHP.
+- Selepas mengubah `research/` atau `models/`, jalankan `research/calibrate.py` dan `research/crosscheck.py`, kemudian `python3 -m unittest research/test_evaluate.py` dan ujian PHP.
 - Python dalam `research/` guna stdlib sahaja.
 
 ### Lesen

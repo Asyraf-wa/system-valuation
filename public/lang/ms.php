@@ -689,4 +689,23 @@ return [
     'your own estimate: :pct% faster' => 'anggaran anda sendiri: :pct% lebih cepat',
     'your own estimate: :pct% slower' => 'anggaran anda sendiri: :pct% lebih lambat',
     'AI-assisted and AI-generated builds use the same median effort but a wider range, because the evidence on AI productivity is mixed. If you know from your own projects how much faster AI makes you, you can enter it; the report then marks it as your own assumption.' => 'Binaan dibantu AI dan dijana AI menggunakan median usaha yang sama tetapi julat yang lebih lebar, kerana bukti tentang produktiviti AI bercampur. Jika anda tahu daripada projek anda sendiri berapa banyak lebih cepat AI membantu, anda boleh memasukkannya; laporan akan menandakannya sebagai andaian anda sendiri.',
+
+    // Models: accuracy on local projects (F16)
+    'Accuracy on Malaysian projects' => 'Ketepatan pada projek Malaysia',
+    'How well each model estimated real contributed projects, for each way of building, and how much AI changed the effort.' => 'Sejauh mana setiap model menganggar projek sebenar yang disumbangkan, bagi setiap cara pembinaan, dan berapa banyak AI mengubah usaha.',
+    'No local projects have been evaluated yet. This section fills in once contributed projects are reviewed and published.' => 'Belum ada projek tempatan yang dinilai. Bahagian ini akan diisi sebaik projek yang disumbangkan disemak dan diterbitkan.',
+    'Test data only' => 'Data ujian sahaja',
+    'These numbers come from invented projects used to test this page. They say nothing about real projects.' => 'Angka ini datang daripada projek rekaan untuk menguji halaman ini. Ia tidak menggambarkan projek sebenar.',
+    ':n projects evaluated; :x left out because they had no effort, no build category, or only an estimated effort.' => ':n projek dinilai; :x dikecualikan kerana tiada usaha, tiada kategori binaan, atau usahanya hanya anggaran.',
+    'Accuracy of :model on local projects' => 'Ketepatan :model pada projek tempatan',
+    'Build category' => 'Kategori binaan',
+    'Actual ÷ estimate' => 'Sebenar ÷ anggaran',
+    'All projects' => 'Semua projek',
+    'No projects' => 'Tiada projek',
+    'A model fitted on these :n projects (checked by leaving each project out in turn) gives these effort multipliers, compared with a traditional build:' => 'Model yang dipadankan pada :n projek ini (disemak dengan mengecualikan setiap projek secara bergilir) memberi pengganda usaha berikut, berbanding binaan tradisional:',
+    '95% interval :low to :high' => 'selang 95% :low hingga :high',
+    'Fewer than 3 projects' => 'Kurang daripada 3 projek',
+    '×0.70 means 70% of the hours of a traditional build. If the interval includes ×1.00, the data cannot yet tell whether AI changes the effort.' => '×0.70 bermaksud 70% daripada jam binaan tradisional. Jika selang itu merangkumi ×1.00, data belum dapat menunjukkan sama ada AI mengubah usaha.',
+    'A local model needs at least :needed projects sized this way; there are :n.' => 'Model tempatan memerlukan sekurang-kurangnya :needed projek yang diukur dengan cara ini; kini ada :n.',
+    'The typical (median) ratio of actual hours to the model\'s estimate. Above ×1 the model estimated too few hours; below ×1, too many.' => 'Nisbah biasa (median) jam sebenar kepada anggaran model. Melebihi ×1 bermaksud model menganggar terlalu sedikit jam; bawah ×1, terlalu banyak.',
 ];

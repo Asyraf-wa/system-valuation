@@ -1,0 +1,449 @@
+{
+  "schema": "system-valuation/evaluation@0.1",
+  "synthetic": true,
+  "dataset": {
+    "file": "local-synthetic.csv",
+    "projects": 60,
+    "excluded": {
+      "no_effort": 0,
+      "no_category": 0,
+      "effort_is_estimate": 0
+    },
+    "include_estimates": false
+  },
+  "notes": [
+    "Projects without effort, without a build category, or with estimated effort (unless included) are left out.",
+    "UCP technical and environmental factors are not collected, so every factor is rated 3, as in the engine.",
+    "bias = median of actual / predicted: above 1 the model estimates too low, below 1 too high.",
+    "SYNTHETIC DATA: invented to test the pipeline. Not evidence about real projects."
+  ],
+  "methods": {
+    "ucp": {
+      "current": {
+        "model": "ucp-karner@0.1.2",
+        "accuracy": {
+          "all": {
+            "n": 60,
+            "mmre": 0.6239,
+            "mdmre": 0.5166,
+            "pred25": 0.3333,
+            "mae_hours": 942.2,
+            "bias": 0.667,
+            "sa": 0.1909,
+            "coverage80": 0.7333
+          },
+          "traditional": {
+            "n": 20,
+            "mmre": 0.495,
+            "mdmre": 0.3782,
+            "pred25": 0.4,
+            "mae_hours": 1024.9,
+            "bias": 0.9358,
+            "sa": 0.3914,
+            "coverage80": 0.55
+          },
+          "ai_assisted": {
+            "n": 20,
+            "mmre": 0.4933,
+            "mdmre": 0.2591,
+            "pred25": 0.5,
+            "mae_hours": 745.2,
+            "bias": 0.8429,
+            "sa": 0.3431,
+            "coverage80": 0.85
+          },
+          "ai_generated": {
+            "n": 20,
+            "mmre": 0.8836,
+            "mdmre": 0.6654,
+            "pred25": 0.1,
+            "mae_hours": 1056.5,
+            "bias": 0.6005,
+            "sa": -0.8116,
+            "coverage80": 0.8
+          }
+        },
+        "predictions": [
+          {
+            "id": "SYN-0001",
+            "size": 184.7118,
+            "predicted_hours": 3694.23
+          },
+          {
+            "id": "SYN-0002",
+            "size": 160.3542,
+            "predicted_hours": 3207.08
+          },
+          {
+            "id": "SYN-0003",
+            "size": 165.4287,
+            "predicted_hours": 3308.57
+          },
+          {
+            "id": "SYN-0004",
+            "size": 148.1754,
+            "predicted_hours": 2963.51
+          },
+          {
+            "id": "SYN-0005",
+            "size": 83.2218,
+            "predicted_hours": 1664.44
+          },
+          {
+            "id": "SYN-0006",
+            "size": 39.5811,
+            "predicted_hours": 791.62
+          },
+          {
+            "id": "SYN-0007",
+            "size": 164.4138,
+            "predicted_hours": 3288.28
+          },
+          {
+            "id": "SYN-0008",
+            "size": 160.3542,
+            "predicted_hours": 3207.08
+          },
+          {
+            "id": "SYN-0009",
+            "size": 65.9685,
+            "predicted_hours": 1319.37
+          },
+          {
+            "id": "SYN-0010",
+            "size": 174.5628,
+            "predicted_hours": 3491.26
+          },
+          {
+            "id": "SYN-0011",
+            "size": 78.1473,
+            "predicted_hours": 1562.95
+          },
+          {
+            "id": "SYN-0012",
+            "size": 110.6241,
+            "predicted_hours": 2212.48
+          },
+          {
+            "id": "SYN-0013",
+            "size": 108.5943,
+            "predicted_hours": 2171.89
+          },
+          {
+            "id": "SYN-0014",
+            "size": 129.9072,
+            "predicted_hours": 2598.14
+          },
+          {
+            "id": "SYN-0015",
+            "size": 89.3112,
+            "predicted_hours": 1786.22
+          },
+          {
+            "id": "SYN-0016",
+            "size": 75.1026,
+            "predicted_hours": 1502.05
+          },
+          {
+            "id": "SYN-0017",
+            "size": 104.5347,
+            "predicted_hours": 2090.69
+          },
+          {
+            "id": "SYN-0018",
+            "size": 149.1903,
+            "predicted_hours": 2983.81
+          },
+          {
+            "id": "SYN-0019",
+            "size": 140.0562,
+            "predicted_hours": 2801.12
+          },
+          {
+            "id": "SYN-0020",
+            "size": 120.7731,
+            "predicted_hours": 2415.46
+          },
+          {
+            "id": "SYN-0021",
+            "size": 105.5496,
+            "predicted_hours": 2110.99
+          },
+          {
+            "id": "SYN-0022",
+            "size": 102.5049,
+            "predicted_hours": 2050.1
+          },
+          {
+            "id": "SYN-0023",
+            "size": 158.3244,
+            "predicted_hours": 3166.49
+          },
+          {
+            "id": "SYN-0024",
+            "size": 138.0264,
+            "predicted_hours": 2760.53
+          },
+          {
+            "id": "SYN-0025",
+            "size": 155.2797,
+            "predicted_hours": 3105.59
+          },
+          {
+            "id": "SYN-0026",
+            "size": 102.5049,
+            "predicted_hours": 2050.1
+          },
+          {
+            "id": "SYN-0027",
+            "size": 161.3691,
+            "predicted_hours": 3227.38
+          },
+          {
+            "id": "SYN-0028",
+            "size": 110.6241,
+            "predicted_hours": 2212.48
+          },
+          {
+            "id": "SYN-0029",
+            "size": 73.0728,
+            "predicted_hours": 1461.46
+          },
+          {
+            "id": "SYN-0030",
+            "size": 144.1158,
+            "predicted_hours": 2882.32
+          },
+          {
+            "id": "SYN-0031",
+            "size": 137.0115,
+            "predicted_hours": 2740.23
+          },
+          {
+            "id": "SYN-0032",
+            "size": 185.7267,
+            "predicted_hours": 3714.53
+          },
+          {
+            "id": "SYN-0033",
+            "size": 63.9387,
+            "predicted_hours": 1278.77
+          },
+          {
+            "id": "SYN-0034",
+            "size": 52.7748,
+            "predicted_hours": 1055.5
+          },
+          {
+            "id": "SYN-0035",
+            "size": 137.0115,
+            "predicted_hours": 2740.23
+          },
+          {
+            "id": "SYN-0036",
+            "size": 119.7582,
+            "predicted_hours": 2395.16
+          },
+          {
+            "id": "SYN-0037",
+            "size": 69.0132,
+            "predicted_hours": 1380.26
+          },
+          {
+            "id": "SYN-0038",
+            "size": 117.7284,
+            "predicted_hours": 2354.57
+          },
+          {
+            "id": "SYN-0039",
+            "size": 144.1158,
+            "predicted_hours": 2882.32
+          },
+          {
+            "id": "SYN-0040",
+            "size": 80.1771,
+            "predicted_hours": 1603.54
+          },
+          {
+            "id": "SYN-0041",
+            "size": 102.5049,
+            "predicted_hours": 2050.1
+          },
+          {
+            "id": "SYN-0042",
+            "size": 105.5496,
+            "predicted_hours": 2110.99
+          },
+          {
+            "id": "SYN-0043",
+            "size": 99.4602,
+            "predicted_hours": 1989.2
+          },
+          {
+            "id": "SYN-0044",
+            "size": 118.7433,
+            "predicted_hours": 2374.87
+          },
+          {
+            "id": "SYN-0045",
+            "size": 114.6837,
+            "predicted_hours": 2293.67
+          },
+          {
+            "id": "SYN-0046",
+            "size": 105.5496,
+            "predicted_hours": 2110.99
+          },
+          {
+            "id": "SYN-0047",
+            "size": 135.9966,
+            "predicted_hours": 2719.93
+          },
+          {
+            "id": "SYN-0048",
+            "size": 109.6092,
+            "predicted_hours": 2192.18
+          },
+          {
+            "id": "SYN-0049",
+            "size": 84.2367,
+            "predicted_hours": 1684.73
+          },
+          {
+            "id": "SYN-0050",
+            "size": 98.4453,
+            "predicted_hours": 1968.91
+          },
+          {
+            "id": "SYN-0051",
+            "size": 186.7416,
+            "predicted_hours": 3734.83
+          },
+          {
+            "id": "SYN-0052",
+            "size": 69.0132,
+            "predicted_hours": 1380.26
+          },
+          {
+            "id": "SYN-0053",
+            "size": 112.6539,
+            "predicted_hours": 2253.08
+          },
+          {
+            "id": "SYN-0054",
+            "size": 144.1158,
+            "predicted_hours": 2882.32
+          },
+          {
+            "id": "SYN-0055",
+            "size": 91.341,
+            "predicted_hours": 1826.82
+          },
+          {
+            "id": "SYN-0056",
+            "size": 63.9387,
+            "predicted_hours": 1278.77
+          },
+          {
+            "id": "SYN-0057",
+            "size": 147.1605,
+            "predicted_hours": 2943.21
+          },
+          {
+            "id": "SYN-0058",
+            "size": 141.0711,
+            "predicted_hours": 2821.42
+          },
+          {
+            "id": "SYN-0059",
+            "size": 101.49,
+            "predicted_hours": 2029.8
+          },
+          {
+            "id": "SYN-0060",
+            "size": 123.8178,
+            "predicted_hours": 2476.36
+          }
+        ]
+      },
+      "local_fit": {
+        "status": "fitted",
+        "n": 60,
+        "by_category": {
+          "traditional": 20,
+          "ai_assisted": 20,
+          "ai_generated": 20
+        },
+        "formula": "ln(effort_hours) = a + b ln(size) + sum of c_category, e ~ Normal(0, sigma^2)",
+        "coefficients": {
+          "a": 3.451303,
+          "b": 0.874865,
+          "sigma": 0.415985
+        },
+        "effort_multiplier": {
+          "traditional": {
+            "value": 1.0,
+            "low95": null,
+            "high95": null,
+            "basis": "baseline"
+          },
+          "ai_assisted": {
+            "value": 0.8956,
+            "low95": 0.6918,
+            "high95": 1.1594,
+            "basis": "fitted"
+          },
+          "ai_generated": {
+            "value": 0.6491,
+            "low95": 0.5013,
+            "high95": 0.8406,
+            "basis": "fitted"
+          }
+        },
+        "accuracy": {
+          "all": {
+            "n": 60,
+            "mmre": 0.3632,
+            "mdmre": 0.2695,
+            "pred25": 0.4833,
+            "mae_hours": 697.8,
+            "bias": 1.0327,
+            "sa": 0.4008,
+            "coverage80": 0.7333
+          },
+          "traditional": {
+            "n": 20,
+            "mmre": 0.4546,
+            "mdmre": 0.3921,
+            "pred25": 0.35,
+            "mae_hours": 1061.8,
+            "bias": 1.0641,
+            "sa": 0.3695,
+            "coverage80": 0.7
+          },
+          "ai_assisted": {
+            "n": 20,
+            "mmre": 0.3606,
+            "mdmre": 0.3122,
+            "pred25": 0.4,
+            "mae_hours": 704.0,
+            "bias": 1.022,
+            "sa": 0.3794,
+            "coverage80": 0.7
+          },
+          "ai_generated": {
+            "n": 20,
+            "mmre": 0.2744,
+            "mdmre": 0.1868,
+            "pred25": 0.7,
+            "mae_hours": 327.5,
+            "bias": 1.0528,
+            "sa": 0.4384,
+            "coverage80": 0.8
+          },
+          "method": "leave-one-out cross-validation"
+        }
+      }
+    }
+  }
+}

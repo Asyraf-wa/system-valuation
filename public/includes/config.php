@@ -64,3 +64,7 @@ define('PROJECT_ROOT', dirname(__DIR__, 2));
 // Saved contributions per connection per hour (spam guard). The IP address is never stored: see contribution_slot().
 define('CONTRIBUTION_RATE_LIMIT', (int) (getenv('SV_RATE_LIMIT') ?: 5));
 define('CONTRIBUTIONS_DIR', getenv('SV_CONTRIBUTIONS_DIR') ?: PROJECT_ROOT . '/data/private/contributions');
+
+// Accuracy on local projects, written by research/evaluate.py and shown on the Models page (F16).
+// Override with SV_EVALUATION_FILE (the tests point it at a synthetic fixture).
+define('EVALUATION_FILE', getenv('SV_EVALUATION_FILE') ?: PROJECT_ROOT . '/models/evaluation-local.json');

@@ -18,6 +18,16 @@ function models(): ModelRepository
     return $repo ??= new ModelRepository(PROJECT_ROOT . '/models');
 }
 
+/** The evaluation on local projects (research/evaluate.py), or null when there is none yet. */
+function local_evaluation(): ?array
+{
+    if (!is_file(EVALUATION_FILE)) {
+        return null;
+    }
+    $doc = json_decode((string) file_get_contents(EVALUATION_FILE), true);
+    return is_array($doc) && ($doc['schema'] ?? null) === 'system-valuation/evaluation@0.1' && is_array($doc['methods'] ?? null) ? $doc : null;
+}
+
 function valuator(): Valuator
 {
     return new Valuator(models());

@@ -62,7 +62,7 @@ $root = dirname(__DIR__);
 $dir = sys_get_temp_dir() . '/sv-web-test-' . bin2hex(random_bytes(4));
 $port = 18000 + random_int(0, 999);
 $proc = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", 'router.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, "$root/public",
-    array_merge(getenv(), ['SV_CONTRIBUTIONS_DIR' => $dir, 'SV_RATE_LIMIT' => '2']));
+    array_merge(getenv(), ['SV_CONTRIBUTIONS_DIR' => $dir, 'SV_RATE_LIMIT' => '2', 'SV_EVALUATION_FILE' => __DIR__ . '/fixtures/evaluation-synthetic.json']));
 register_shutdown_function(static function () use ($proc, $dir): void {
     if (is_resource($proc)) {
         proc_terminate($proc);
@@ -90,6 +90,11 @@ return [
         $methods = $c->request('GET', 'methods.php?lang=ms')['body'];
         foreach (['Contoh kiraan: sistem tempahan bilik', '1 × 1 + 3 × 3 = 10', '46.3 × 20', 'RM 30,293'] as $needle) {
             assert_true(str_contains($methods, $needle), "methods example shows $needle");
+        }
+        // Local accuracy (F16), from the synthetic fixture: it must be flagged as test data.
+        $models = $c->request('GET', 'models.php?lang=ms')['body'];
+        foreach (['Ketepatan pada projek Malaysia', 'Data ujian sahaja', '60 projek dinilai', '×0.65', 'selang 95% ×0.50 hingga ×0.84'] as $needle) {
+            assert_true(str_contains($models, $needle), "models page shows $needle");
         }
     },
     'estimate form: errors shown, then a valid estimate redirects to the report' => function () use ($base): void {

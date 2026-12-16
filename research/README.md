@@ -6,6 +6,8 @@ Skrip penyelidikan (Python 3.10+, **stdlib sahaja**, tiada pakej luar).
 |---|---|
 | `calibrate.py` | Kalibrasi model log-linear daripada data PROMISE dalam `data/raw/` dan tulis `models/*.json`, termasuk ketepatan LOOCV (MMRE, MdMRE, Pred(25), MAE, SA, liputan julat 80%). |
 | `crosscheck.py` | Kira semula saiz, usaha dan nilai secara bebas dalam Python dan tulis `tests/fixtures/crosscheck.json`. Ujian PHP mesti memberi nombor yang sama. |
+| `evaluate.py` | Nilai model pada data tempatan (`data/local/projects.csv`) mengikut kategori binaan, dan padankan model tempatan dengan pengganda usaha bagi setiap kategori AI (LOOCV, selang 95%). Tulis `models/evaluation-local.json` untuk halaman Model (F16). `--synthetic FILE` menjana data rekaan untuk ujian. |
+| `test_evaluate.py` | Ujian `evaluate.py` (unittest stdlib). |
 | `arff.py` | Pembaca ARFF ringkas. |
 
 Jalankan dari root repo:
@@ -19,6 +21,18 @@ python3 research/crosscheck.py
 ```
 
 Selepas mengubah model, jalankan kedua-duanya, kemudian ujian PHP.
+
+Ujian Python dan fixture penilaian (data rekaan, ID `SYN-`, tidak boleh diterbitkan):
+
+```bash
+python3 -m unittest research/test_evaluate.py
+```
+
+```bash
+python3 research/evaluate.py tests/fixtures/local-synthetic.csv --out tests/fixtures/evaluation-synthetic.json
+```
+
+Skrip enggan menulis hasil data rekaan ke `models/evaluation-local.json`. Ujian PHP `EvaluationTest` memastikan ramalan dalam fixture sama dengan enjin.
 
 ## Ketepatan model sementara (16 Disember 2026)
 
