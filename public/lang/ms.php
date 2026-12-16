@@ -374,7 +374,7 @@ return [
     'How often the actual effort fell inside the 80% range. Close to 80% means the range is honest.' => 'Kekerapan usaha sebenar jatuh dalam julat 80%. Hampir 80% bermakna julat itu jujur.',
     'Privacy' => 'Privasi',
     'Estimates' => 'Anggaran',
-    'Estimates are calculated on this server and are not stored. The last estimate is kept in your browser session until you close it.' => 'Anggaran dikira di pelayan ini dan tidak disimpan. Anggaran terakhir disimpan dalam sesi pelayar anda sehingga anda menutupnya.',
+    'Estimates are calculated on this server and are not stored. To show your report, the last estimate you calculated is kept for a short time in a session file on the server, linked only to a random cookie in your browser. It is deleted automatically after a period of inactivity, and there is no page where anyone can view other people\'s estimates.' => 'Anggaran dikira di pelayan ini dan tidak disimpan. Untuk memaparkan laporan anda, anggaran terakhir yang anda kira dipegang sebentar dalam fail sesi di pelayan, yang hanya dikaitkan dengan kuki rawak dalam pelayar anda. Ia dipadam secara automatik selepas tempoh tidak aktif, dan tiada halaman yang membolehkan sesiapa melihat anggaran orang lain.',
     '"Save in this browser" keeps estimates in your own browser (local storage). They never leave your device unless you download the file and share it.' => '"Simpan dalam pelayar ini" menyimpan anggaran dalam pelayar anda sendiri (storan setempat). Ia tidak meninggalkan peranti anda melainkan anda memuat turun fail dan berkongsinya.',
     'No external services, trackers or advertising are used.' => 'Tiada perkhidmatan luar, penjejak atau iklan digunakan.',
     'Contributed projects' => 'Projek yang disumbangkan',

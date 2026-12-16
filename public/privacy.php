@@ -10,7 +10,7 @@ require __DIR__ . '/includes/layout-start.php';
 
 $sections = [
     [__('Estimates'), [
-        __('Estimates are calculated on this server and are not stored. The last estimate is kept in your browser session until you close it.'),
+        __('Estimates are calculated on this server and are not stored. To show your report, the last estimate you calculated is kept for a short time in a session file on the server, linked only to a random cookie in your browser. It is deleted automatically after a period of inactivity, and there is no page where anyone can view other people\'s estimates.'),
         __('"Save in this browser" keeps estimates in your own browser (local storage). They never leave your device unless you download the file and share it.'),
         __('No external services, trackers or advertising are used.'),
     ]],
