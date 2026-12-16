@@ -1,0 +1,155 @@
+/*
+  system-valuation additions to CTP-Theme. Tokens only (assets/css/tokens.css); no raw colours.
+*/
+
+/* Price range diagram (report.php) */
+.sv-range {
+    padding: 8px 0 4px;
+}
+.sv-range-track {
+    position: relative;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+}
+.sv-band {
+    position: absolute;
+    border-radius: 4px;
+}
+.sv-band-cost {
+    top: 8px;
+    height: 10px;
+    background: var(--chart-1);
+}
+.sv-band-price {
+    top: 24px;
+    height: 12px;
+    background: var(--primary);
+}
+.sv-mark {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 0;
+    border-left: 3px solid var(--foreground);
+    transform: translateX(-1.5px);
+}
+.sv-mark-ceiling {
+    border-left-style: dashed;
+}
+.sv-range-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+.sv-legend {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+.sv-legend li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.sv-key {
+    flex: none;
+    display: inline-block;
+    width: 18px;
+    height: 10px;
+    border-radius: 3px;
+}
+.sv-key-cost {
+    background: var(--chart-1);
+}
+.sv-key-price {
+    background: var(--primary);
+}
+.sv-key-floor,
+.sv-key-ceiling {
+    width: 0;
+    height: 18px;
+    margin: 0 9px;
+    border-left: 3px solid var(--foreground);
+    border-radius: 0;
+}
+.sv-key-ceiling {
+    border-left-style: dashed;
+}
+
+.sv-stat-range {
+    font-size: 1.35rem;
+}
+
+.sv-trace td,
+.sv-trace th {
+    vertical-align: top;
+}
+.sv-pre {
+    margin: 6px 0 0;
+    padding: 8px 10px;
+    max-width: 48ch;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--muted);
+    border-radius: var(--radius-sm);
+}
+
+.sv-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Home page */
+.sv-hero {
+    padding: 8px 0 4px;
+    max-width: 70ch;
+}
+.sv-hero .page-title {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+.sv-step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-soft-foreground);
+    font-weight: 600;
+    font-size: 14px;
+}
+.sv-prose p + p,
+.sv-prose ul + p,
+.sv-prose p + ul {
+    margin-top: 10px;
+}
+.sv-prose ul {
+    padding-left: 1.2em;
+}
+.sv-prose li + li {
+    margin-top: 4px;
+}
+
+/* Honeypot field on the contribution form: hidden from people, visible to simple bots. */
+.sv-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+@media print {
+    .page-actions,
+    .sv-cta {
+        display: none;
+    }
+}

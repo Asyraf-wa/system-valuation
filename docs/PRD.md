@@ -56,6 +56,7 @@ Tool ini ialah **alat bantu keputusan berasaskan bukti**, bukan penentu harga ra
 | F9 | Laporan | Ringkasan satu halaman (HTML/PDF) dengan semua input, formula, andaian dan versi model |
 | F10 | Dwibahasa | Bahasa Melayu dan Inggeris (ikut CTP-Theme) |
 | F11 | CLI | Arahan `bin/valuate` yang mengambil fail JSON input dan memulangkan JSON output yang sama dengan web |
+| F15 | Borang sumbangan data projek | Dibawa masuk ke MVP (16 Disember 2026): data dikumpul terus dalam tool, ikut kamus data, tanpa nama atau emel, dengan persetujuan. Menggantikan borang luaran dalam Fasa 1 |
 
 ### 5.2 Selepas MVP
 
@@ -64,7 +65,6 @@ Tool ini ialah **alat bantu keputusan berasaskan bukti**, bukan penentu harga ra
 | F12 | Saiz: COSMIC |
 | F13 | Model COCOMO II penuh (pemacu kos dan faktor skala) |
 | F14 | Kalibrasi syarikat: muat naik data projek sendiri untuk melaras pekali |
-| F15 | Borang sumbangan data projek (dianonimkan, dengan persetujuan) |
 | F16 | Paparan ketepatan model awam (MMRE, Pred(25), MAE, SA ikut kategori) |
 | F17 | Perbandingan senario (contoh: tradisional vs dibantu AI) |
 
@@ -72,6 +72,7 @@ Tool ini ialah **alat bantu keputusan berasaskan bukti**, bukan penentu harga ra
 
 - **Telus dan boleh diulang:** input yang sama + versi model yang sama = output yang sama. Setiap laporan merekod versi model.
 - **Tiada data dihantar keluar:** anggaran dibuat di pelayan sendiri, tanpa API luar.
+- **Sumbangan disimpan di pelayan sendiri:** sebagai fail JSON di luar folder web, tidak di-commit.
 - **Privasi:** data sumbangan dianonimkan, dan persetujuan direkod. Patuhi PDPA 2010 (perlu semakan lanjut).
 - **Kebolehcapaian:** WCAG 2.2 AA, sama seperti CTP-Theme.
 - **Prestasi:** bajet Lighthouse sama seperti CTP-Theme (mudah alih ≥ 90, desktop ≥ 95).
@@ -101,5 +102,5 @@ Sasaran ini andaian awal, dan perlu disemak semula selepas data pertama dikumpul
 ## 9. Soalan terbuka
 
 1. ~~Lesen~~ Diputuskan: Apache-2.0 (kod), CC BY 4.0 (dokumen, model, dataset sendiri).
-2. design.md daripada CTP-Theme pada masa ini "semua hak terpelihara". Adakah tema akan dilesenkan semula supaya serasi dengan repo sumber terbuka ini?
-3. Adakah perlu log masuk untuk menyimpan projek, atau cukup simpan di pelayar (localStorage) dan eksport JSON?
+2. ~~Lesen CTP-Theme~~ Diputuskan: MIT (16 Disember 2026).
+3. ~~Log masuk~~ MVP tanpa log masuk: anggaran disimpan di pelayar (localStorage) dan boleh dieksport/diimport sebagai JSON.

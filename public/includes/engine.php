@@ -1,0 +1,127 @@
+<?php
+/*
+  Bridge between the web pages and the engine in src/ (which has no I/O of its own).
+  Session, files and output formatting live here, not in the engine.
+*/
+
+require_once PROJECT_ROOT . '/src/autoload.php';
+
+use SystemValuation\Contribution\ContributionSchema;
+use SystemValuation\Model\ModelRepository;
+use SystemValuation\Valuator;
+use SystemValuation\Warnings;
+
+function models(): ModelRepository
+{
+    static $repo = null;
+
+    return $repo ??= new ModelRepository(PROJECT_ROOT . '/models');
+}
+
+function valuator(): Valuator
+{
+    return new Valuator(models());
+}
+
+/** The estimate input kept for this visit (set by estimate.php, read by report.php). */
+function current_input(): ?array
+{
+    $in = $_SESSION['estimate_input'] ?? null;
+
+    return is_array($in) ? $in : null;
+}
+
+function set_current_input(array $in): void
+{
+    $_SESSION['estimate_input'] = $in;
+}
+
+/** A number rounded to 2 significant figures and grouped, e.g. 65203 -> "65,000". */
+function sig(float $v, int $digits = 2): string
+{
+    if ($v == 0.0) {
+        return '0';
+    }
+    $mag = (int) floor(log10(abs($v)));
+    $decimals = max(0, $digits - 1 - $mag);
+    $rounded = round($v, $digits - 1 - $mag);
+
+    return number_format($rounded, $decimals, locale() === 'ms' ? '.' : '.', ',');
+}
+
+function myr(float $v): string
+{
+    return 'RM ' . sig($v);
+}
+
+/** A number with a fixed number of decimals, grouped. */
+function num(float $v, int $decimals = 0): string
+{
+    return number_format($v, $decimals, '.', ',');
+}
+
+/** Engine warning in the page language. */
+function warning_text(array $w): string
+{
+    return Warnings::format((string) $w['code'], (array) ($w['params'] ?? []), locale() === 'ms' ? 'ms' : 'en');
+}
+
+/** Engine disclaimer in the page language. */
+function disclaimer_text(): string
+{
+    return __(Valuator::DISCLAIMER);
+}
+
+/**
+ * Save a validated contribution as one JSON file. Returns the reference id the contributor
+ * keeps to withdraw it later (no email is collected, so this id is the only link).
+ */
+function save_contribution(array $result, ?array $estimateInput): string
+{
+    $dir = CONTRIBUTIONS_DIR;
+    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+        throw new RuntimeException('Cannot create the contributions folder');
+    }
+    $id = 'C-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
+    $doc = [
+        'schema' => ContributionSchema::VERSION,
+        'reference' => $id,
+        'submitted_at' => gmdate('c'),
+        'submitted_year' => (int) date('Y'),
+        'locale' => locale(),
+        'consent' => $result['consent'],
+        'record' => $result['record'],
+        'flags' => $result['flags'],
+        'estimate_input' => $estimateInput,
+    ];
+    $file = $dir . '/' . $id . '.json';
+    $json = json_encode($doc, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (file_put_contents($file, $json . "\n", LOCK_EX) === false) {
+        throw new RuntimeException('Cannot save the contribution');
+    }
+    @chmod($file, 0600);
+
+    return $id;
+}
+
+/** Translated label for a form error code. */
+function error_text(string $code, array $params = []): string
+{
+    return match ($code) {
+        'required' => __('This field is required.'),
+        'not_number' => __('Enter a number, e.g. 2500 or 2,500.'),
+        'not_integer' => __('Enter a whole number.'),
+        'out_of_range' => isset($params['max']) && $params['max'] !== null
+            ? __('Enter a value from :min to :max.', ['min' => num((float) ($params['min'] ?? 0)), 'max' => num((float) $params['max'])])
+            : __('Enter a value of at least :min.', ['min' => num((float) ($params['min'] ?? 0), 2)]),
+        'low_above_high' => __('The high value must not be lower than the low value.'),
+        'size_required' => __('Enter at least one size count.'),
+        'invalid_option' => __('Choose one of the options.'),
+        'too_long' => __('Too long: at most :max characters.', ['max' => $params['max'] ?? '']),
+        'consent_required' => __('This statement must be agreed to take part.'),
+        'price_without_client' => __('A project without a client has no price. Leave this empty.'),
+        'pricing_without_client' => __('For a project without a client, choose "none".'),
+        'must_be_positive' => __('Enter a value above 0, or leave it empty.'),
+        default => __('Check this value.'),
+    };
+}

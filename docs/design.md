@@ -1,7 +1,7 @@
 <!--
 Sumber: https://github.com/Asyraf-wa/CTP-Theme (docs/DESIGN.md, commit 94abda2, 2026-11-30).
 Disalin tanpa ubah kandungan; hanya pautan relatif ditukar kepada pautan penuh ke repo CTP-Theme.
-Hak cipta © 2026 Asyraf. Lesen ikut repo CTP-Theme (pada commit ini: belum ada lesen, semua hak terpelihara).
+Hak cipta © 2026 Asyraf. Dilesenkan di bawah MIT (public/LICENSE-CTP-Theme.txt), seperti diputuskan oleh pemilik pada 16 Disember 2026.
 Penyesuaian khusus system-valuation ditulis di docs/Architecture.md §UI, bukan di fail ini.
 -->
 

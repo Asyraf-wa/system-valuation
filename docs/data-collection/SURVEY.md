@@ -2,9 +2,7 @@
 
 *Versi 0.1 (draf untuk rintis) · 16 Disember 2026*
 
-Draf ini untuk dipindahkan ke borang dalam talian. Setiap soalan dipetakan kepada medan dalam [kamus data](../../data/local/DICTIONARY.md) (dalam kurungan). Anggaran masa menjawab: 15–20 minit bagi setiap projek.
-
-> **Platform borang:** mana-mana platform biasa sesuai (cth. Google Forms). Jangan jadikan log masuk wajib, supaya borang tidak merekod emel secara automatik. Lihat [ETHICS-PDPA.md](ETHICS-PDPA.md).
+Soalan ini kini dilaksanakan sebagai borang sumbangan dalam tool sendiri (`public/contribute.php`, PRD F15). Medan dan pengesahannya datang daripada `src/Contribution/ContributionSchema.php`, yang diuji supaya sepadan dengan [kamus data](../../data/local/DICTIONARY.md). Dokumen ini kekal sebagai rujukan soalan dan untuk rintis. Borang tidak meminta emel, jadi soalan susulan melalui emel tidak ditawarkan.
 
 ---
 

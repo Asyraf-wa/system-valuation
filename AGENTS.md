@@ -12,7 +12,7 @@ system-valuation menganggar kos, nilai dan julat harga sistem perisian. Baca dul
 4. [docs/design.md](docs/design.md): sistem reka bentuk UI (daripada CTP-Theme)
 5. [TODO.md](TODO.md): kerja seterusnya
 
-Status semasa: Fasa 2. Enjin PHP, model sementara dan CLI sudah ada; UI web belum.
+Status semasa: Fasa 2. Enjin PHP, model sementara, CLI dan UI web (`public/`, termasuk borang sumbangan F15) sudah ada.
 
 ## Peraturan
 

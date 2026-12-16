@@ -7,8 +7,9 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Projek peribadi, bukan projek universiti: tiada kelulusan etika atau nasihat undang-undang institusi diperlukan
 - [ ] (Pilihan) Semak klausa IP dalam kontrak pekerjaan anda, kerana sesetengah kontrak meliputi kerja di luar waktu pejabat
 - [ ] Lengkapkan CITATION.cff (nama penuh, ORCID)
-- [ ] Tentukan status lesen CTP-Theme untuk digunakan dalam repo sumber terbuka ini
-- [ ] Sahkan pilihan: localStorage tanpa log masuk untuk MVP
+- [x] Lesen CTP-Theme: MIT (16 Disember 2026)
+- [ ] (Pilihan) Tambah fail LICENSE (MIT) dalam repo CTP-Theme sendiri, supaya sepadan dengan rekod di sini
+- [x] Sahkan pilihan: localStorage tanpa log masuk untuk MVP
 - [x] Tambah bahagian "Batasan" dalam PROPOSAL.md
 
 ## Fasa 1: Data
@@ -22,8 +23,8 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Draf lembaran maklumat dan borang persetujuan (`docs/data-collection/CONSENT.md`)
 - [x] Senarai semak etika, PDPA dan prosedur anonimisasi (`docs/data-collection/ETHICS-PDPA.md`)
 - [x] Rancangan rintis dan pengumpulan (`docs/data-collection/PILOT.md`)
-- [ ] **(Anda)** Isi tiga ruang dalam CONSENT.md: nama, emel, tarikh penerbitan dataset
-- [ ] **(Anda)** Bina borang dalam talian daripada SURVEY.md
+- [x] Borang sumbangan dalam tool sendiri (F15, `public/contribute.php`) menggantikan borang luaran
+- [ ] **(Anda)** Tetapkan tarikh penerbitan dataset (untuk had penarikan diri) dan hoskan UI web
 - [ ] **(Anda)** Rintis dengan 5–10 projek; kemas kini soal selidik ke v0.2
 - [ ] **(Anda)** Kumpul data (sasaran ≥ 50 projek, ≥ 10 bagi setiap kategori pembinaan)
 - [ ] Anonimisasi dan terbit `data/local/` v1.0
@@ -43,9 +44,12 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [x] Sahkan dan muat turun data UCP Silhavy (CC BY 4.0). Tidak sesuai untuk kalibrasi (usaha tidak berkorelasi dengan UCP); digunakan sebagai bukti luaran dalam `ucp-karner` v0.1.1
 - [x] Cari data UCP lain untuk kalibrasi (16 Disember 2026): tiada set data awam berlesen selain Silhavy. Lihat `data/README.md`
 - [ ] (Pilihan) Emel Nassif atau Azzeh untuk meminta data UCP mereka (110 projek); jika tiada, kalibrasi UCP dengan data tempatan (Fasa 3)
-- [ ] **(Anda)** Putuskan lesen CTP-Theme (menghalang UI web)
-- [ ] Rangka UI web daripada CTP-Theme (`bin/new-project.sh`)
-- [ ] Web: wizard dan laporan (F1, F9), BM/EN (F10)
+- [x] Rangka UI web daripada CTP-Theme (`public/`)
+- [x] Web: wizard dan laporan (F1, F9), BM/EN (F10), simpan di pelayar dan import/eksport JSON
+- [x] Web: borang sumbangan (F15) + ujian hujung ke hujung
+- [ ] Logo, ikon dan imej pratonton pautan sendiri (`bin/brand.sh` CTP-Theme, perlu Node)
+- [ ] Ujian axe-core dan Lighthouse (alat CTP-Theme, perlu Node)
+- [ ] Laporan PDF (F9): buat masa ini guna cetak pelayar
 
 ## Fasa 3: Penilaian
 - [ ] Skrip `research/`: kalibrasi, pengesahan silang

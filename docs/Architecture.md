@@ -61,7 +61,7 @@ Setiap fail mengandungi: `id`, `version`, `method`, `build_category`, pekali, ta
 
 ### 3.3 Web (`public/`)
 
-Dibina atas CTP-Theme (disalin melalui `bin/new-project.sh` CTP-Theme apabila fasa kod bermula). Halaman utama:
+Dibina atas CTP-Theme (MIT), disalin melalui `bin/new-project.sh` CTP-Theme; halaman demo dibuang. Akar web ialah `public/`; enjin dimuatkan melalui `public/includes/engine.php`. Halaman:
 
 | Halaman | Fungsi |
 |---|---|
@@ -70,8 +70,14 @@ Dibina atas CTP-Theme (disalin melalui `bin/new-project.sh` CTP-Theme apabila fa
 | `report.php` | Laporan: julat harga, carta taburan, jejak kiraan, penafian |
 | `methods.php` | Penerangan setiap kaedah dan rujukan |
 | `models.php` | Senarai model, versi dan ketepatannya |
+| `contribute.php` | Borang sumbangan projek (F15): medan ikut `ContributionSchema`, persetujuan, tiada nama atau emel |
+| `privacy.php` | Privasi dan lembaran maklumat peserta |
 
-Projek disimpan di pelayar (localStorage) dan boleh dieksport/diimport sebagai JSON yang sama dengan input CLI. Log masuk dan pangkalan data ditangguh (lihat PRD §9).
+Borang anggaran ditukar kepada dokumen input oleh `Input\EstimateForm` (tulen, diuji), dan dokumen input terakhir disimpan dalam sesi. Projek disimpan di pelayar (localStorage) dan boleh dieksport/diimport sebagai JSON yang sama dengan input CLI. Log masuk dan pangkalan data ditangguh.
+
+**Sumbangan (F15).** `Contribution\ContributionValidator` (tulen) mengesahkan input ikut `data/local/DICTIONARY.md` dan menerbitkan `build_category`. Lapisan web menyimpan setiap sumbangan sebagai satu fail JSON dalam `data/private/contributions/` (di luar akar web, diabaikan oleh git; boleh ditukar dengan `SV_CONTRIBUTIONS_DIR`), bersama nombor rujukan untuk penarikan diri. Perlindungan: token CSRF (CTP-Theme) dan medan perangkap bot. Anonimisasi dibuat kemudian, luar talian, sebelum data masuk `data/local/`.
+
+**Menjalankan:** `docker compose up -d` (port 8160, supaya tidak bertembung dengan projek lain daripada CTP-Theme yang menggunakan 8150).
 
 ### 3.4 CLI (`bin/valuate`)
 
@@ -110,7 +116,7 @@ Python dipilih untuk penyelidikan kerana pustaka statistiknya; enjin kekal PHP s
 
 ```
 src/            enjin PHP (PSR-4: SystemValuation\)
-public/         halaman web (CTP-Theme)
+public/         halaman web (CTP-Theme, MIT)
 bin/valuate     CLI
 models/         fail model JSON berversi
 data/           raw/, local/, README (sumber, lesen)
@@ -128,6 +134,7 @@ docs/           PROPOSAL, REFERENCES, PRD, Architecture, design
 | Model sebagai JSON | Kalibrasi tanpa ubah kod, mudah diaudit | Pekali dikod keras |
 | Python untuk kalibrasi sahaja | Pustaka statistik matang | Kalibrasi dalam PHP |
 | localStorage, tiada DB dalam MVP | Privasi, ringkas | Akaun pengguna dari awal |
+| Sumbangan sebagai fail JSON, bukan DB | Hosting kongsi biasa, mudah disandar dan diaudit | Pangkalan data; borang luaran (Google Forms) |
 
 ## 6. Ujian
 
@@ -136,4 +143,5 @@ docs/           PROPOSAL, REFERENCES, PRD, Architecture, design
 - Kontrak: input/output JSON dan kod keluar CLI.
 - Ujian silang PHP ↔ Python: `research/crosscheck.py` mengira semula secara bebas; `tests/CrossCheckTest.php` mesti sepadan.
 - Diuji pada PHP 8.1 dan 8.3 (Docker).
-- UI (kemudian): `tests/run.sh` CTP-Theme (axe-core, CSRF, i18n, Lighthouse).
+- Web: `tests/WebTest.php` menjalankan pelayan PHP terbina dan melalui setiap halaman (BM/EN), borang anggaran, import JSON, CSRF dan sumbangan. `tests/WebI18nTest.php` memastikan setiap teks ada terjemahan BM.
+- Belum: ujian axe-core dan Lighthouse CTP-Theme (perlu Node).

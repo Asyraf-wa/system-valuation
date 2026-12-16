@@ -6,7 +6,7 @@
 
 **Tujuan:** menguji soal selidik, bukan mengumpul data analisis. Data rintis boleh dimasukkan ke dataset akhir hanya jika soal selidik tidak berubah dengan ketara.
 
-**Prasyarat:** borang dalam talian siap, dengan [lembaran maklumat dan persetujuan](CONSENT.md) di halaman pertama.
+**Prasyarat:** UI web dihoskan. Borang sumbangan ialah `contribute.php` dalam tool ini; lembaran maklumat dan persetujuan sudah ada di halaman itu.
 
 | Langkah | Butiran |
 |---|---|
@@ -41,7 +41,7 @@ Pastikan campuran: sekurang-kurangnya 10 projek bagi setiap `build_category` sup
 
 | Minggu | Aktiviti |
 |---|---|
-| 1–2 | Bina borang dalam talian; rintis |
+| 1–2 | Hoskan UI web; rintis |
 | 3 | Semak semula soal selidik (v0.2) |
 | 4–16 | Pengumpulan penuh |
 | 17–18 | Anonimisasi, semakan kedua, terbit `data/local/` v1.0 |

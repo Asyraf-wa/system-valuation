@@ -1,0 +1,14 @@
+# Web UI for local development:  docker compose up -d   ->  http://localhost:8160
+# (8160, not CTP-Theme's default 8150, so it does not clash with other projects built from the theme)
+name: system-valuation
+
+services:
+  web:
+    image: php:8.3-cli
+    container_name: system-valuation-web
+    working_dir: /app/public
+    command: php -S 0.0.0.0:8160 router.php
+    ports:
+      - "8160:8160"
+    volumes:
+      - .:/app

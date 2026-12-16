@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+// End-to-end: start PHP's built-in server on public/ and walk through the pages like a browser
+// (cookies, CSRF token, redirects). Contributions go to a temporary folder.
+
+final class WebClient
+{
+    private string $cookie = '';
+
+    public function __construct(public readonly string $base)
+    {
+    }
+
+    /** @return array{status: int, headers: array<string, string>, body: string} */
+    public function request(string $method, string $path, array $form = []): array
+    {
+        $headers = "Accept-Language: ms\r\n" . ($this->cookie !== '' ? "Cookie: {$this->cookie}\r\n" : '');
+        $content = '';
+        if ($method === 'POST') {
+            $content = http_build_query($form);
+            $headers .= "Content-Type: application/x-www-form-urlencoded\r\n";
+        }
+        $ctx = stream_context_create(['http' => ['method' => $method, 'header' => $headers, 'content' => $content,
+            'follow_location' => 0, 'ignore_errors' => true, 'timeout' => 20]]);
+        $body = (string) @file_get_contents($this->base . $path, false, $ctx);
+        $status = 0;
+        $out = [];
+        foreach ($http_response_header ?? [] as $h) {
+            if (preg_match('#^HTTP/\S+ (\d+)#', $h, $m)) {
+                $status = (int) $m[1];
+            } elseif (str_contains($h, ':')) {
+                [$k, $v] = explode(':', $h, 2);
+                $out[strtolower(trim($k))] = trim($v);
+                if (strtolower(trim($k)) === 'set-cookie') {
+                    $pair = explode(';', trim($v))[0];
+                    $name = explode('=', $pair)[0];
+                    $jar = array_filter(explode('; ', $this->cookie), fn ($c) => $c !== '' && !str_starts_with($c, "$name="));
+                    $jar[] = $pair;
+                    $this->cookie = implode('; ', $jar);
+                }
+            }
+        }
+        return ['status' => $status, 'headers' => $out, 'body' => $body];
+    }
+
+    public function token(string $html): string
+    {
+        preg_match('/name="_token" value="([a-f0-9]+)"/', $html, $m);
+        return $m[1] ?? '';
+    }
+}
+
+$root = dirname(__DIR__);
+$dir = sys_get_temp_dir() . '/sv-web-test-' . bin2hex(random_bytes(4));
+$port = 18000 + random_int(0, 999);
+$proc = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", 'router.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, "$root/public",
+    array_merge(getenv(), ['SV_CONTRIBUTIONS_DIR' => $dir]));
+register_shutdown_function(static function () use ($proc, $dir): void {
+    if (is_resource($proc)) {
+        proc_terminate($proc);
+    }
+    foreach (glob("$dir/*") ?: [] as $f) {
+        unlink($f);
+    }
+    @rmdir($dir);
+});
+for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', $port); $i++) {
+    usleep(100000);
+}
+$base = "http://127.0.0.1:$port/";
+
+return [
+    'every page loads in Malay and English without PHP errors' => function () use ($base): void {
+        $c = new WebClient($base);
+        foreach (['index.php', 'estimate.php', 'report.php', 'contribute.php', 'methods.php', 'models.php', 'privacy.php'] as $p) {
+            foreach (['ms', 'en'] as $lang) {
+                $r = $c->request('GET', "$p?lang=$lang");
+                assert_same(200, $r['status'], "$p ($lang)");
+                assert_true(!preg_match('/(Fatal error|Warning:|Notice:|Deprecated:)/', $r['body']), "PHP error on $p ($lang)");
+                assert_true(str_contains($r['body'], '<html lang="' . $lang . '"'), "$p language $lang");
+            }
+        }
+        assert_same(404, $c->request('GET', 'includes/config.php')['status'], 'private folder blocked');
+    },
+    'estimate form: errors shown, then a valid estimate redirects to the report' => function () use ($base): void {
+        $c = new WebClient($base);
+        $page = $c->request('GET', 'estimate.php?lang=ms');
+        $token = $c->token($page['body']);
+        $bad = $c->request('POST', 'estimate.php', ['_token' => $token, '_action' => 'calculate', 'size_method' => 'ucp']);
+        assert_same(200, $bad['status']);
+        assert_true(str_contains($bad['body'], 'Medan ini wajib.'), 'Malay field error');
+        $ok = $c->request('POST', 'estimate.php', ['_token' => $token, '_action' => 'calculate', 'project_name' => 'Ujian', 'build_category' => 'traditional',
+            'size_method' => 'ucp', 'actors_complex' => '2', 'usecases_average' => '6', 'rate_low' => '50', 'rate_high' => '80',
+            'benefit_type' => 'money', 'money_low' => '50000', 'money_high' => '90000', 'confidence_pct' => '80']);
+        assert_same(303, $ok['status']);
+        assert_same('report.php', $ok['headers']['location'] ?? '');
+        $report = $c->request('GET', 'report.php');
+        foreach (['Ujian', 'Harga cadangan', 'Cara ia dikira', 'size.ucp.total', 'ucp-karner'] as $needle) {
+            assert_true(str_contains($report['body'], $needle), "report shows $needle");
+        }
+        assert_true(str_contains($report['body'], 'id="estimate-input"'), 'input embedded for download');
+    },
+    'example and JSON import open the report' => function () use ($base, $root): void {
+        $c = new WebClient($base);
+        $token = $c->token($c->request('GET', 'index.php')['body']);
+        $r = $c->request('POST', 'estimate.php', ['_token' => $token, '_action' => 'example', 'example' => 'fp-vendor-project']);
+        assert_same('report.php', $r['headers']['location'] ?? '');
+        $json = (string) file_get_contents("$root/examples/ucp-student-project.json");
+        $r = $c->request('POST', 'estimate.php', ['_token' => $token, '_action' => 'import', 'json' => $json]);
+        assert_same('report.php', $r['headers']['location'] ?? '');
+        $rep = $c->request('GET', 'report.php')['body'];
+        assert_true(str_contains($rep, '<h1 class="page-title">Sistem tempahan bilik kuliah (contoh)</h1>'), 'project name is the report title');
+        $edit = $c->request('GET', 'estimate.php?edit=1');
+        assert_true(str_contains($edit['body'], 'value="Sistem tempahan bilik kuliah (contoh)"'), 'edit refills the form');
+    },
+    'POST without the CSRF token is refused' => function () use ($base): void {
+        $c = new WebClient($base);
+        $c->request('GET', 'estimate.php');
+        $r = $c->request('POST', 'estimate.php', ['_action' => 'example', 'example' => 'fp-vendor-project']);
+        assert_true(($r['headers']['location'] ?? '') !== 'report.php', 'no redirect to the report without a token');
+    },
+    'contribution: validated, saved as JSON with a reference, honeypot saves nothing' => function () use ($base, $dir): void {
+        $c = new WebClient($base);
+        $token = $c->token($c->request('GET', 'contribute.php?lang=ms')['body']);
+        $bad = $c->request('POST', 'contribute.php', ['_token' => $token, 'domain' => 'retail']);
+        assert_true(str_contains($bad['body'], 'Saiz tiada'), 'size error');
+        assert_true(str_contains($bad['body'], 'Kenyataan ini mesti dipersetujui'), 'consent error');
+        $form = ['_token' => $token, 'contributor_type' => 'freelancer', 'client_type' => 'private_sme', 'domain' => 'retail', 'project_type' => 'new',
+            'platform' => 'web', 'year_end' => '2025', 'duration_months' => '4', 'ai_code_share' => '11_50', 'usecases_average' => '6',
+            'effort_hours' => '1200', 'effort_source' => 'timesheet', 'phases_covered' => ['req', 'build'], 'team_size_peak' => '3', 'confidence' => '4',
+            'consent_read' => 'yes', 'consent_voluntary' => 'yes', 'consent_right_to_share' => 'yes', 'consent_use' => 'yes'];
+        $hp = $c->request('POST', 'contribute.php', $form + ['website' => 'http://spam.example']);
+        assert_same(303, $hp['status']);
+        assert_same([], glob("$dir/*.json") ?: [], 'honeypot saves nothing');
+        $ok = $c->request('POST', 'contribute.php', $form);
+        assert_same(303, $ok['status']);
+        $thanks = $c->request('GET', 'contribute.php');
+        assert_true((bool) preg_match('/C-\d{8}-[0-9A-F]{8}/', $thanks['body'], $m), 'reference shown');
+        $files = glob("$dir/*.json") ?: [];
+        assert_same(1, count($files));
+        $doc = json_decode((string) file_get_contents($files[0]), true);
+        assert_same($m[0], $doc['reference']);
+        assert_same('ai_assisted', $doc['record']['build_category']);
+        assert_same('req;build', $doc['record']['phases_covered']);
+        assert_same(false, $doc['consent']['consent_open_publish']);
+        assert_true(!isset($doc['record']['contact_email']), 'no email field');
+    },
+];

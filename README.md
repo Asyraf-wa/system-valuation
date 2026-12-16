@@ -1,6 +1,6 @@
 # system-valuation
 
-Tool sumber terbuka (dalam perancangan) untuk menganggar **kos**, **nilai** dan **harga** sistem perisian. Anggarannya diberi dalam bentuk julat dengan tahap keyakinan, bukan satu angka sahaja.
+Tool sumber terbuka untuk menganggar **kos**, **nilai** dan **harga** sistem perisian. Anggarannya diberi dalam bentuk julat dengan tahap keyakinan, bukan satu angka sahaja.
 
 - **Kos** = usaha × kadar
 - **Nilai** = manfaat kepada pelanggan
@@ -8,7 +8,7 @@ Tool sumber terbuka (dalam perancangan) untuk menganggar **kos**, **nilai** dan 
 
 ## Status
 
-Fasa 2 sedang berjalan: enjin, model sementara dan CLI sudah ada. UI web belum (menunggu lesen CTP-Theme).
+Fasa 2 sedang berjalan: enjin, model sementara, CLI dan UI web (BM/EN) sudah ada, termasuk borang sumbangan data projek.
 
 - [docs/PROPOSAL.md](docs/PROPOSAL.md): proposal satu muka surat
 - [docs/REFERENCES.md](docs/REFERENCES.md): senarai rujukan beserta status pengesahan
@@ -23,6 +23,22 @@ Fasa 2 sedang berjalan: enjin, model sementara dan CLI sudah ada. UI web belum (
 ## Cuba sekarang
 
 Perlu PHP 8.1+ (atau Docker). Tiada pakej luar.
+
+UI web, melalui Docker Compose (http://localhost:8160):
+
+```bash
+docker compose up -d
+```
+
+Atau dengan PHP sendiri:
+
+```bash
+php -S localhost:8160 -t public public/router.php
+```
+
+Sumbangan projek disimpan sebagai fail JSON dalam `data/private/contributions/` (tidak masuk git). Tukar lokasi dengan pemboleh ubah persekitaran `SV_CONTRIBUTIONS_DIR`.
+
+CLI:
 
 ```bash
 php bin/valuate examples/ucp-student-project.json
@@ -63,7 +79,7 @@ Format input: lihat contoh dalam [examples/](examples/) dan [docs/Architecture.m
 |---|---|
 | Kod sumber | [Apache-2.0](LICENSE) |
 | Dokumen dalam `docs/` (kecuali `docs/design.md`), model dalam `models/`, dataset sendiri dalam `data/local/` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
-| `docs/design.md` | Disalin daripada [CTP-Theme](https://github.com/Asyraf-wa/CTP-Theme); belum berlesen, semua hak terpelihara |
+| UI web dalam `public/` dan `docs/design.md` | Dibina atas [CTP-Theme](https://github.com/Asyraf-wa/CTP-Theme), [MIT](public/LICENSE-CTP-Theme.txt); perubahan untuk projek ini Apache-2.0 |
 | Dataset pihak ketiga dalam `data/raw/` | Lesen asal masing-masing |
 
 Butiran: [NOTICE](NOTICE). Untuk memetik projek ini: [CITATION.cff](CITATION.cff).

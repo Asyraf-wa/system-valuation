@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+use SystemValuation\Input\EstimateForm;
+use SystemValuation\Model\ModelRepository;
+use SystemValuation\Valuator;
+
+$example = static fn (string $name): array => json_decode((string) file_get_contents(dirname(__DIR__) . "/examples/$name"), true, 512, JSON_THROW_ON_ERROR);
+
+return [
+    'examples survive form round trip with the same valuation' => function () use ($example): void {
+        $v = new Valuator(ModelRepository::default());
+        foreach (['ucp-student-project.json', 'fp-vendor-project.json'] as $name) {
+            $in = $example($name);
+            $r = EstimateForm::toInput(EstimateForm::fromInput($in));
+            assert_same([], $r['errors'], $name);
+            $a = $v->run($in);
+            $b = $v->run($r['input']);
+            foreach (['size', 'effort_hours', 'cost_myr', 'value_myr', 'price_myr'] as $k) {
+                assert_same($a[$k], $b[$k], "$name $k");
+            }
+        }
+    },
+    'minimal UCP form: defaults left to the engine, which warns' => function (): void {
+        $r = EstimateForm::toInput(['build_category' => 'traditional', 'size_method' => 'ucp', 'usecases_average' => '5', 'actors_complex' => '2', 'rate_low' => '50']);
+        assert_same([], $r['errors']);
+        assert_same(50.0, $r['input']['cost']['rate_myr_hour']);
+        assert_true(!isset($r['input']['size']['ucp']['technical_factors']), 'factors omitted unless rated');
+        assert_true(!isset($r['input']['value']) && !isset($r['input']['pricing']));
+        $out = (new Valuator(ModelRepository::default()))->run($r['input']);
+        $codes = array_column($out['warnings'], 'code');
+        assert_true(in_array('ratings_default', $codes, true) && in_array('no_value', $codes, true));
+    },
+    'rated factors are sent keyed by code; percents become fractions' => function (): void {
+        $form = ['build_category' => 'ai_generated', 'size_method' => 'ucp', 'usecases_simple' => '3', 'rate_low' => '40', 'rate_high' => '80',
+            'rate_factors' => '1', 't1' => '5', 'e8' => '0', 'overhead_pct' => '30', 'margin_pct' => '25', 'capture_low_pct' => '10', 'capture_high_pct' => '20'];
+        $r = EstimateForm::toInput($form);
+        assert_same([], $r['errors']);
+        $ucp = $r['input']['size']['ucp'];
+        assert_same(5, $ucp['technical_factors']['T1']);
+        assert_same(3, $ucp['technical_factors']['T2']);
+        assert_same(0, $ucp['environmental_factors']['E8']);
+        assert_same(['low' => 40.0, 'high' => 80.0], $r['input']['cost']['rate_myr_hour']);
+        assert_near(0.3, $r['input']['cost']['overhead']);
+        assert_near(0.25, $r['input']['pricing']['margin']);
+        assert_same(['low' => 0.1, 'high' => 0.2], $r['input']['pricing']['value_capture']);
+    },
+    'form errors are codes per field' => function (): void {
+        $r = EstimateForm::toInput(['size_method' => 'ucp', 'actors_simple' => 'two', 'rate_low' => '90', 'rate_high' => '50',
+            'benefit_type' => 'time_saving', 'hours_low' => '100', 'capture_low_pct' => '10', 'ai_months' => '3']);
+        assert_same('required', $r['errors']['build_category']);
+        assert_same('not_integer', $r['errors']['actors_simple']);
+        assert_same('size_required', $r['errors']['usecases_simple']);
+        assert_same('low_above_high', $r['errors']['rate_high']);
+        assert_same('required', $r['errors']['benefit_rate']);
+        assert_same('required', $r['errors']['capture_high_pct']);
+        assert_same('required', $r['errors']['ai_monthly']);
+        assert_same('required', EstimateForm::toInput([])['errors']['size_method']);
+    },
+    'FP unadjusted total and LOC are accepted' => function (): void {
+        $fp = EstimateForm::toInput(['build_category' => 'traditional', 'size_method' => 'fp', 'fp_unadjusted' => '250', 'rate_low' => '60']);
+        assert_same(['unadjusted' => 250.0], $fp['input']['size']['fp']);
+        $loc = EstimateForm::toInput(['build_category' => 'traditional', 'size_method' => 'loc', 'kloc' => '12.5', 'rate_low' => '60']);
+        assert_same(12.5, $loc['input']['size']['loc']['kloc']);
+        assert_same('required', EstimateForm::toInput(['build_category' => 'traditional', 'size_method' => 'loc', 'rate_low' => '60'])['errors']['kloc']);
+    },
+];
