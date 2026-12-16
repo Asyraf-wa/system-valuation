@@ -1,0 +1,79 @@
+{
+  "schema": "system-valuation/input@0.1",
+  "project": {
+    "name": "Sistem tempahan bilik kuliah (contoh)",
+    "build_category": "ai_assisted"
+  },
+  "size": {
+    "method": "ucp",
+    "ucp": {
+      "actors": {
+        "simple": 1,
+        "average": 0,
+        "complex": 3
+      },
+      "use_cases": {
+        "simple": 3,
+        "average": 3,
+        "complex": 0
+      },
+      "technical_factors": [
+        3,
+        3,
+        2,
+        3,
+        3,
+        1,
+        4,
+        3,
+        2,
+        2,
+        3,
+        1,
+        1
+      ],
+      "environmental_factors": [
+        3,
+        2,
+        3,
+        3,
+        4,
+        3,
+        1,
+        2
+      ]
+    }
+  },
+  "cost": {
+    "rate_myr_hour": {
+      "low": 40,
+      "high": 70
+    },
+    "overhead": 0.3,
+    "ai": {
+      "monthly_subscription_myr": 90,
+      "months": 4
+    }
+  },
+  "value": {
+    "benefits": [
+      {
+        "type": "time_saving",
+        "hours_per_year": {
+          "low": 2000,
+          "high": 4000
+        },
+        "rate_myr_hour": 35
+      }
+    ],
+    "years": 3,
+    "discount_rate": 0.08
+  },
+  "pricing": {
+    "margin": 0.2,
+    "value_capture": {
+      "low": 0.2,
+      "high": 0.4
+    }
+  }
+}

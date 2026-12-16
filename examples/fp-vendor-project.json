@@ -1,0 +1,19 @@
+{
+  "schema": "system-valuation/input@0.1",
+  "project": {
+    "name": "Portal pelanggan PKS (contoh)",
+    "build_category": "traditional"
+  },
+  "size": {
+    "method": "fp",
+    "fp": {
+      "ilf": { "low": 4, "average": 3, "high": 1 },
+      "eif": { "low": 2, "average": 1 },
+      "ei": { "low": 10, "average": 8, "high": 3 },
+      "eo": { "low": 5, "average": 6, "high": 2 },
+      "eq": { "low": 8, "average": 4 }
+    }
+  },
+  "cost": { "rate_myr_hour": 80, "overhead": 0.25 },
+  "options": { "confidence": 0.8, "seed": 7 }
+}

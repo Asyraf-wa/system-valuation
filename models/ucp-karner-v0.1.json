@@ -1,0 +1,44 @@
+{
+  "schema": "system-valuation/model@0.1",
+  "id": "ucp-karner",
+  "version": "0.1.0",
+  "method": "ucp",
+  "size_unit": "use_case_points",
+  "effort_unit": "person_hours",
+  "form": "loglinear",
+  "formula": "effort_hours = exp(a) * size^b * exp(e), e ~ Normal(0, sigma^2)",
+  "coefficients": {
+    "a": 2.995732,
+    "b": 1.0,
+    "sigma": 0.935602
+  },
+  "valid_size_range": null,
+  "provisional": true,
+  "calibration": {
+    "dataset": null,
+    "n": 0,
+    "date": "2026-12-16",
+    "script": "research/calibrate.py",
+    "basis": "Karner (1993) productivity factor of 20 person-hours per UCP (docs/REFERENCES.md [4]).",
+    "sigma_basis": "Not calibrated: borrowed from the larger sigma of fp-china and loc-nasa93."
+  },
+  "accuracy": null,
+  "build_category": {
+    "traditional": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.0
+    },
+    "ai_assisted": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.3
+    },
+    "ai_generated": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.5
+    }
+  },
+  "notes": [
+    "Uncalibrated. Karner validated the method on only a few projects.",
+    "Candidate calibration data: Silhavy & Silhavy, Use Case Points Benchmark Dataset, Zenodo record 344959 (CC BY 4.0) - not yet verified or downloaded."
+  ]
+}

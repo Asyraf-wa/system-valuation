@@ -75,7 +75,28 @@ Projek disimpan di pelayar (localStorage) dan boleh dieksport/diimport sebagai J
 
 ### 3.4 CLI (`bin/valuate`)
 
-`php bin/valuate input.json [--model ucp-v0.1] [--format json|text]`. Format JSON input dan output ialah kontrak awam dan diuji.
+`php bin/valuate input.json [--model ID] [--format json|text] [--lang ms|en] [--trace]`, atau `php bin/valuate --models`. Kod keluar: 0 berjaya, 1 input tidak sah, 2 fail/JSON tidak boleh dibaca.
+
+Kontrak input `system-valuation/input@0.1` (lihat [examples/](../examples/)):
+
+| Kunci | Wajib | Isi |
+|---|---|---|
+| `schema` | ya | `"system-valuation/input@0.1"` |
+| `project.build_category` | ya | `traditional`, `ai_assisted`, `ai_generated` |
+| `project.effort_multiplier` | | Pengganda usaha sendiri (menggantikan lalai model) |
+| `size.method` | ya | `ucp`, `fp`, `loc` |
+| `size.ucp` | | `actors{simple,average,complex}`, `use_cases{…}`, `technical_factors[13]`, `environmental_factors[8]` (0–5; lalai 3) |
+| `size.fp` | | `ilf/eif/ei/eo/eq{low,average,high}` atau `unadjusted` |
+| `size.loc` | | `kloc` atau `scc` (output `scc --format json`) |
+| `cost.rate_myr_hour` | ya | nombor atau `{low, high}` |
+| `cost.overhead` | | contoh 0.3 = 30% |
+| `cost.ai` | | `monthly_subscription_myr`, `months`, `token_myr` |
+| `value.benefits[]` | | `{type: time_saving, hours_per_year, rate_myr_hour}` atau `{type: revenue/cost_reduction/other, myr_per_year}`; nilai boleh `{low, high}` |
+| `value.years`, `value.discount_rate` | | lalai 3 dan 0.08 (dengan amaran) |
+| `pricing.margin`, `pricing.value_capture` | | lalai 0.2 dan `{low: 0.1, high: 0.3}` (dengan amaran) |
+| `options` | | `model`, `seed`, `iterations`, `confidence` (lalai 0.8) |
+
+Output `system-valuation/output@0.1`: `model` (termasuk ketepatan), `size`, `effort_hours`, `cost_myr`, `value_myr`, `price_myr`, `warnings[]` (kod + parameter + mesej), `trace[]`, `disclaimer`. Semua lalai yang digunakan dilaporkan sebagai amaran.
 
 ### 3.5 Penyelidikan (`research/`, `data/`)
 
@@ -110,7 +131,9 @@ docs/           PROPOSAL, REFERENCES, PRD, Architecture, design
 
 ## 6. Ujian
 
-- Unit: setiap modul enjin, dengan contoh kiraan daripada sumber asal (cth. contoh dalam manual COCOMO II dan laporan Karner) sebagai fixture.
-- Kontrak: input/output JSON CLI.
-- Ujian silang PHP ↔ Python: fixture yang sama mesti beri hasil yang sama.
-- UI: `tests/run.sh` CTP-Theme (axe-core, CSRF, i18n, Lighthouse).
+- Pelari ujian sendiri tanpa kebergantungan (`tests/run.php`), bukan PHPUnit, supaya repo kekal tanpa Composer dan tanpa langkah build. Boleh ditukar ke PHPUnit jika suite membesar.
+- Unit: setiap modul enjin (pemberat Karner dan IFPUG, kuantil normal, simulasi berbenih, nilai kini, julat harga).
+- Kontrak: input/output JSON dan kod keluar CLI.
+- Ujian silang PHP ↔ Python: `research/crosscheck.py` mengira semula secara bebas; `tests/CrossCheckTest.php` mesti sepadan.
+- Diuji pada PHP 8.1 dan 8.3 (Docker).
+- UI (kemudian): `tests/run.sh` CTP-Theme (axe-core, CSRF, i18n, Lighthouse).

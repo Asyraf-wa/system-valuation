@@ -1,0 +1,59 @@
+{
+  "schema": "system-valuation/model@0.1",
+  "id": "fp-china",
+  "version": "0.1.0",
+  "method": "fp",
+  "size_unit": "unadjusted_function_points",
+  "effort_unit": "person_hours",
+  "form": "loglinear",
+  "formula": "effort_hours = exp(a) * size^b * exp(e), e ~ Normal(0, sigma^2)",
+  "coefficients": {
+    "a": 3.285665,
+    "b": 0.773122,
+    "sigma": 0.935602
+  },
+  "valid_size_range": [
+    10.0,
+    13580.0
+  ],
+  "provisional": true,
+  "calibration": {
+    "dataset": "China (Fang Hon Yun), Zenodo doi:10.5281/zenodo.268446, CC BY 4.0",
+    "file": "data/raw/china/china.arff",
+    "sha256": "ae9df9c52c5bc5ba03b9732ecc159093f0c500ffa0f3d8260ddd7350f0a22c58",
+    "size": "Input + Output + Enquiry + File + Interface (unadjusted FP; Effort/size = PDR_UFP)",
+    "target": "Effort (reported person-hours, not N_effort)",
+    "excluded": 0,
+    "n": 499,
+    "date": "2026-12-16",
+    "script": "research/calibrate.py"
+  },
+  "accuracy": {
+    "method": "leave-one-out cross-validation",
+    "n": 499,
+    "mmre": 1.0673,
+    "mdmre": 0.585,
+    "pred25": 0.2104,
+    "mae_hours": 2380.5,
+    "sa": 0.5166,
+    "coverage80": 0.8036
+  },
+  "build_category": {
+    "traditional": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.0
+    },
+    "ai_assisted": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.3
+    },
+    "ai_generated": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.5
+    }
+  },
+  "notes": [
+    "Projects are from Chinese companies; productivity in Malaysia may differ.",
+    "Provisional until recalibrated with local data (TODO Phase 3)."
+  ]
+}

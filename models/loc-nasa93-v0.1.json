@@ -1,0 +1,59 @@
+{
+  "schema": "system-valuation/model@0.1",
+  "id": "loc-nasa93",
+  "version": "0.1.0",
+  "method": "loc",
+  "size_unit": "ksloc",
+  "effort_unit": "person_hours",
+  "form": "loglinear",
+  "formula": "effort_hours = exp(a) * size^b * exp(e), e ~ Normal(0, sigma^2)",
+  "coefficients": {
+    "a": 6.96726,
+    "b": 0.926371,
+    "sigma": 0.811574
+  },
+  "valid_size_range": [
+    0.9,
+    980.0
+  ],
+  "provisional": true,
+  "calibration": {
+    "dataset": "NASA93 (Tim Menzies), Zenodo doi:10.5281/zenodo.268419, CC BY 4.0",
+    "file": "data/raw/nasa93/nasa93.arff",
+    "sha256": "bcc97ecc9ab3f0f05da692075288d682478866bf8a7bb2b779b6b8de617d41d5",
+    "size": "equivphyskloc (thousand equivalent physical source lines)",
+    "target": "act_effort (person-months) x 152 hours",
+    "excluded": 0,
+    "n": 93,
+    "date": "2026-12-16",
+    "script": "research/calibrate.py"
+  },
+  "accuracy": {
+    "method": "leave-one-out cross-validation",
+    "n": 93,
+    "mmre": 0.6731,
+    "mdmre": 0.3736,
+    "pred25": 0.3333,
+    "mae_hours": 53610.0,
+    "sa": 0.5849,
+    "coverage80": 0.828
+  },
+  "build_category": {
+    "traditional": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.0
+    },
+    "ai_assisted": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.3
+    },
+    "ai_generated": {
+      "effort_multiplier": 1.0,
+      "extra_sigma": 0.5
+    }
+  },
+  "notes": [
+    "NASA projects from 1971-1987: aerospace, mostly embedded; far from typical business systems.",
+    "LOC is only known after the code exists; use for checking finished systems, not quoting."
+  ]
+}

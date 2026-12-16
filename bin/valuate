@@ -1,0 +1,72 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Usage: bin/valuate input.json [--model ID] [--format json|text] [--lang ms|en] [--trace]
+//        bin/valuate --models
+
+require dirname(__DIR__) . '/src/autoload.php';
+
+use SystemValuation\Model\ModelRepository;
+use SystemValuation\Render\TextRenderer;
+use SystemValuation\ValidationException;
+use SystemValuation\Valuator;
+
+$args = array_slice($argv, 1);
+$opts = ['format' => 'text', 'lang' => 'ms', 'trace' => false, 'model' => null, 'models' => false];
+$file = null;
+for ($i = 0; $i < count($args); $i++) {
+    $a = $args[$i];
+    match (true) {
+        $a === '--trace' => $opts['trace'] = true,
+        $a === '--models' => $opts['models'] = true,
+        in_array($a, ['--format', '--lang', '--model'], true) => $opts[substr($a, 2)] = $args[++$i] ?? '',
+        $a === '-h' || $a === '--help' => $file = '--help',
+        default => $file = $a,
+    };
+}
+
+$repo = ModelRepository::default();
+
+if ($opts['models']) {
+    foreach ($repo->all() as $m) {
+        printf("%-12s %-6s %-4s %s%s\n", $m->id, $m->version, $m->method, $m->dataset ?? '(not calibrated)', $m->provisional ? ' [provisional]' : '');
+    }
+    exit(0);
+}
+
+if ($file === null || $file === '--help' || !in_array($opts['format'], ['json', 'text'], true)) {
+    fwrite(STDERR, "Usage: bin/valuate input.json [--model ID] [--format json|text] [--lang ms|en] [--trace]\n       bin/valuate --models\n       Use - to read the input from stdin.\n");
+    exit($file === '--help' ? 0 : 2);
+}
+
+$raw = $file === '-' ? stream_get_contents(STDIN) : @file_get_contents($file);
+if ($raw === false) {
+    fwrite(STDERR, "Cannot read $file\n");
+    exit(2);
+}
+try {
+    $input = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
+} catch (JsonException $ex) {
+    fwrite(STDERR, "Invalid JSON: {$ex->getMessage()}\n");
+    exit(2);
+}
+if (!is_array($input)) {
+    fwrite(STDERR, "Input must be a JSON object\n");
+    exit(2);
+}
+if ($opts['model'] !== null) {
+    $input['options']['model'] = $opts['model'];
+}
+
+try {
+    $out = (new Valuator($repo))->run($input);
+} catch (ValidationException $ex) {
+    fwrite(STDERR, $ex->getMessage() . "\n");
+    exit(1);
+}
+
+echo $opts['format'] === 'json'
+    ? json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"
+    : TextRenderer::render($out, $opts['lang'], $opts['trace']);

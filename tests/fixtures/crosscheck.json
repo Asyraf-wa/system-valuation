@@ -1,0 +1,163 @@
+[
+  {
+    "name": "ucp_ai_generated_90",
+    "input": {
+      "schema": "system-valuation/input@0.1",
+      "project": {
+        "build_category": "ai_generated"
+      },
+      "size": {
+        "method": "ucp",
+        "ucp": {
+          "actors": {
+            "simple": 2,
+            "average": 1,
+            "complex": 4
+          },
+          "use_cases": {
+            "simple": 5,
+            "average": 7,
+            "complex": 3
+          },
+          "technical_factors": [
+            5,
+            4,
+            3,
+            2,
+            1,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            2
+          ],
+          "environmental_factors": [
+            4,
+            1,
+            5,
+            2,
+            3,
+            4,
+            0,
+            5
+          ]
+        }
+      },
+      "cost": {
+        "rate_myr_hour": 60
+      },
+      "value": {
+        "benefits": [
+          {
+            "type": "time_saving",
+            "hours_per_year": {
+              "low": 500,
+              "high": 900
+            },
+            "rate_myr_hour": {
+              "low": 30,
+              "high": 45
+            }
+          },
+          {
+            "type": "revenue",
+            "myr_per_year": 20000
+          }
+        ],
+        "years": 5,
+        "discount_rate": 0.1
+      },
+      "options": {
+        "confidence": 0.9
+      }
+    },
+    "expected": {
+      "size": 129.84269999999998,
+      "effort_hours": {
+        "low": 453.5714305982731,
+        "median": 2596.853289620322,
+        "high": 14867.883100390238
+      },
+      "value_myr": {
+        "low": 132677.53692929566,
+        "mid": 181010.06823925336,
+        "high": 229342.59954921107
+      }
+    }
+  },
+  {
+    "name": "fp_traditional_80",
+    "input": {
+      "schema": "system-valuation/input@0.1",
+      "project": {
+        "build_category": "traditional"
+      },
+      "size": {
+        "method": "fp",
+        "fp": {
+          "ilf": {
+            "low": 3,
+            "average": 2,
+            "high": 1
+          },
+          "eif": {
+            "average": 2
+          },
+          "ei": {
+            "low": 6,
+            "high": 2
+          },
+          "eo": {
+            "average": 4
+          },
+          "eq": {
+            "low": 5
+          }
+        }
+      },
+      "cost": {
+        "rate_myr_hour": {
+          "low": 50,
+          "high": 90
+        }
+      }
+    },
+    "expected": {
+      "size": 135,
+      "effort_hours": {
+        "low": 357.4582740682465,
+        "median": 1185.6433851155664,
+        "high": 3932.627494306961
+      }
+    }
+  },
+  {
+    "name": "loc_ai_assisted_80",
+    "input": {
+      "schema": "system-valuation/input@0.1",
+      "project": {
+        "build_category": "ai_assisted"
+      },
+      "size": {
+        "method": "loc",
+        "loc": {
+          "kloc": 42.5
+        }
+      },
+      "cost": {
+        "rate_myr_hour": 100
+      }
+    },
+    "expected": {
+      "size": 42.5,
+      "effort_hours": {
+        "low": 11291.812707243294,
+        "median": 34224.32201518251,
+        "high": 103730.39721492691
+      }
+    }
+  }
+]

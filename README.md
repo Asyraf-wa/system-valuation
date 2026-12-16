@@ -8,7 +8,7 @@ Tool sumber terbuka (dalam perancangan) untuk menganggar **kos**, **nilai** dan 
 
 ## Status
 
-Peringkat proposal. Belum ada kod.
+Fasa 2 sedang berjalan: enjin, model sementara dan CLI sudah ada. UI web belum (menunggu lesen CTP-Theme).
 
 - [docs/PROPOSAL.md](docs/PROPOSAL.md): proposal satu muka surat
 - [docs/REFERENCES.md](docs/REFERENCES.md): senarai rujukan beserta status pengesahan
@@ -19,6 +19,36 @@ Peringkat proposal. Belum ada kod.
 - [TODO.md](TODO.md): senarai kerja ikut fasa
 - [data/README.md](data/README.md): sumber, lesen dan peraturan dataset
 - [docs/data-collection/](docs/data-collection/): soal selidik, borang persetujuan, etika/PDPA dan rancangan rintis
+
+## Cuba sekarang
+
+Perlu PHP 8.1+ (atau Docker). Tiada pakej luar.
+
+```bash
+php bin/valuate examples/ucp-student-project.json
+```
+
+```bash
+php bin/valuate examples/fp-vendor-project.json --lang en --trace
+```
+
+```bash
+php bin/valuate examples/fp-vendor-project.json --format json
+```
+
+Tanpa PHP, guna Docker:
+
+```bash
+docker run --rm -v "$PWD":/app -w /app php:8.3-cli php bin/valuate examples/ucp-student-project.json
+```
+
+Ujian:
+
+```bash
+docker run --rm -v "$PWD":/app -w /app php:8.3-cli php tests/run.php
+```
+
+Format input: lihat contoh dalam [examples/](examples/) dan [docs/Architecture.md](docs/Architecture.md) §3.4. Model dan ketepatannya: [models/README.md](models/README.md), [research/README.md](research/README.md).
 
 ## Rancangan
 

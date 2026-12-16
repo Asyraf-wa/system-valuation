@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SystemValuation\Estimation;
+
+use SystemValuation\Model\Model;
+use SystemValuation\Stats\Normal;
+use SystemValuation\Trace;
+use SystemValuation\Warnings;
+
+/**
+ * Effort as a lognormal distribution:
+ * ln(effort) ~ Normal(a + b*ln(size) + ln(multiplier), sigma^2 + extra_sigma^2).
+ */
+final class EffortEstimator
+{
+    /**
+     * @param list<array<string, mixed>> $warnings
+     * @return array{mu: float, sigma: float, low: float, median: float, high: float}
+     */
+    public static function estimate(
+        Model $model,
+        float $size,
+        string $buildCategory,
+        ?float $multiplierOverride,
+        float $confidence,
+        Trace $trace,
+        array &$warnings,
+    ): array {
+        if ($model->validSizeRange !== null && ($size < $model->validSizeRange[0] || $size > $model->validSizeRange[1])) {
+            Warnings::add($warnings, 'size_extrapolation', [
+                'size' => round($size, 1),
+                'min' => round($model->validSizeRange[0], 1),
+                'max' => round($model->validSizeRange[1], 1),
+                'unit' => $model->sizeUnit,
+            ]);
+        }
+
+        $cat = $model->buildCategories[$buildCategory];
+        $multiplier = $multiplierOverride ?? $cat['effort_multiplier'];
+        $mu = $model->a + $model->b * log($size) + log($multiplier);
+        $sigma = sqrt($model->sigma ** 2 + $cat['extra_sigma'] ** 2);
+
+        $z = Normal::quantile(0.5 + $confidence / 2);
+        $result = [
+            'mu' => $mu,
+            'sigma' => $sigma,
+            'low' => exp($mu - $z * $sigma),
+            'median' => exp($mu),
+            'high' => exp($mu + $z * $sigma),
+        ];
+
+        $trace->add(
+            'effort.model',
+            'median_hours = exp(a) * size^b',
+            ['model' => $model->key(), 'a' => $model->a, 'b' => $model->b, 'size' => round($size, 3), 'size_unit' => $model->sizeUnit],
+            round(exp($model->a + $model->b * log($size)), 1),
+            $model->dataset,
+        );
+        $trace->add(
+            'effort.build_category',
+            'median_hours *= multiplier; sigma = sqrt(sigma_model^2 + extra_sigma^2)',
+            [
+                'build_category' => $buildCategory,
+                'multiplier' => $multiplier,
+                'multiplier_source' => $multiplierOverride === null ? 'model default (assumption, not data)' : 'input',
+                'sigma_model' => $model->sigma,
+                'extra_sigma' => $cat['extra_sigma'],
+            ],
+            ['median' => round($result['median'], 1), 'sigma' => round($sigma, 4)],
+            null,
+        );
+        $trace->add(
+            'effort.interval',
+            'low/high = exp(mu -/+ z * sigma), z = Normal quantile of (1 + confidence) / 2',
+            ['confidence' => $confidence, 'z' => round($z, 4)],
+            ['low' => round($result['low'], 1), 'high' => round($result['high'], 1)],
+            null,
+        );
+
+        return $result;
+    }
+}

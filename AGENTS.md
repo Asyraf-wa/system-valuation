@@ -12,7 +12,7 @@ system-valuation menganggar kos, nilai dan julat harga sistem perisian. Baca dul
 4. [docs/design.md](docs/design.md): sistem reka bentuk UI (daripada CTP-Theme)
 5. [TODO.md](TODO.md): kerja seterusnya
 
-Status semasa: peringkat dokumen. Belum ada kod.
+Status semasa: Fasa 2. Enjin PHP, model sementara dan CLI sudah ada; UI web belum.
 
 ## Peraturan
 
@@ -28,6 +28,9 @@ Status semasa: peringkat dokumen. Belum ada kod.
 - Simulasi rawak mesti berbenih dan benih direkod dalam output.
 - UI ikut [docs/design.md](docs/design.md): guna token CSS sahaja, semua teks melalui `__()`, BM dan EN.
 - Tambah atau kemas kini ujian bersama setiap perubahan enjin.
+- Jalankan ujian sebelum commit: `php tests/run.php` (atau melalui Docker, lihat README).
+- Selepas mengubah `research/` atau `models/`, jalankan `research/calibrate.py` dan `research/crosscheck.py`, kemudian ujian PHP.
+- Python dalam `research/` guna stdlib sahaja.
 
 ### Lesen
 - Kod baharu: Apache-2.0. Dokumen, model dan dataset sendiri: CC BY 4.0. Lihat [NOTICE](NOTICE).

@@ -30,16 +30,20 @@ Urutan: kumpul data → bina tool → nilai → paper dan pertandingan. Lihat [d
 - [ ] Anonimisasi dan terbit `data/local/` v1.0
 
 ## Fasa 2: Bina tool (MVP)
-- [ ] Rangka projek daripada CTP-Theme (`bin/new-project.sh`)
-- [ ] Enjin: `Sizing\UseCasePoints` (F2) + ujian dengan contoh Karner
-- [ ] Enjin: `Sizing\FunctionPoints` (F3) + ujian
-- [ ] Enjin: `Effort`, `Cost` dengan kategori pembinaan (F5)
-- [ ] Enjin: `Uncertainty` (Monte Carlo berbenih) (F6)
-- [ ] Enjin: `Value`, `PriceRange`, `Trace` (F7, F8)
-- [ ] Model sementara `models/*-v0.1.json` daripada PROMISE, ditanda provisional
-- [ ] CLI `bin/valuate` + ujian kontrak JSON (F11)
+- [x] Enjin: `Sizing\UseCasePoints` (F2) + ujian pemberat Karner
+- [x] Enjin: `Sizing\FunctionPoints` (F3) + ujian
+- [x] Enjin: `EffortEstimator`, `CostEstimator` dengan kategori pembinaan (F5)
+- [x] Enjin: ketidakpastian (julat analitik + Monte Carlo berbenih) (F6)
+- [x] Enjin: `ValueEstimator`, `PriceRange`, `Trace` (F7, F8)
+- [x] Model sementara `models/*-v0.1.json` daripada PROMISE, ditanda provisional
+- [x] CLI `bin/valuate` + ujian kontrak JSON (F11), output teks BM/EN
+- [x] Import output scc (F4)
+- [x] Ujian silang PHP ↔ Python; lulus pada PHP 8.1 dan 8.3
+- [ ] Uji formula UCP dengan contoh kiraan dalam laporan asal Karner (salinan SlideShare)
+- [ ] Sahkan dan muat turun data UCP Silhavy (Zenodo 344959) untuk kalibrasi `ucp-karner`
+- [ ] **(Anda)** Putuskan lesen CTP-Theme (menghalang UI web)
+- [ ] Rangka UI web daripada CTP-Theme (`bin/new-project.sh`)
 - [ ] Web: wizard dan laporan (F1, F9), BM/EN (F10)
-- [ ] Import output scc (F4)
 
 ## Fasa 3: Penilaian
 - [ ] Skrip `research/`: kalibrasi, pengesahan silang
