@@ -75,6 +75,15 @@ sudo mkdir -p /srv/costra/data/private && sudo chown www-data: /srv/costra/data/
 
 Untuk HTTPS, guna Certbot (`certbot --nginx`). Docker Compose dalam repo hanya untuk pembangunan: ia guna pelayan terbina PHP, yang tidak sesuai untuk produksi.
 
+### 3a. Docker (cth. Coolify)
+
+`Dockerfile` dalam akar repo membina imej produksi: Apache dengan `public/` sebagai akar web, jadi `public/.htaccess` berkuat kuasa. Tetapan pada platform:
+
+- Direktori asas: `/` (akar repo, kerana enjin dalam `src/` dan `models/`); port bekas: `80`.
+- **Storan kekal di `/var/www/html/data/private`.** Tanpanya, sumbangan hilang setiap kali deploy.
+- Pemboleh ubah persekitaran seperti §4, sekurang-kurangnya `SV_APP_URL`.
+- Imej membaca IP sebenar pelawat daripada pengepala `CF-Connecting-IP` apabila permintaan datang melalui proksi dalaman (Cloudflare Tunnel, Traefik), jadi had kadar dikira bagi setiap pelawat.
+
 ## 4. Tetapan
 
 Semua tetapan produksi melalui pemboleh ubah persekitaran, jadi fail dalam repo tidak perlu diubah.
