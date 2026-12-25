@@ -1,0 +1,7 @@
+.git
+data/private
+research
+tests
+tools
+node_modules
+.env*
