@@ -6,9 +6,11 @@ namespace SystemValuation;
 
 use SystemValuation\Estimation\CostEstimator;
 use SystemValuation\Estimation\EffortEstimator;
+use SystemValuation\Estimation\OwnProjects;
 use SystemValuation\Model\Model;
 use SystemValuation\Model\ModelRepository;
 use SystemValuation\Pricing\PriceRange;
+use SystemValuation\Pricing\Scope;
 use SystemValuation\Sizing\FunctionPoints;
 use SystemValuation\Sizing\Loc;
 use SystemValuation\Sizing\UseCasePoints;
@@ -89,14 +91,37 @@ final class Valuator
                 * $e->positive($aiIn['months'] ?? 0, 'cost.ai.months', true),
             'token_myr' => $e->positive($aiIn['token_myr'] ?? 0, 'cost.ai.token_myr', true),
         ];
+        $extras = [];
+        $extrasIn = $cost['extras'] ?? [];
+        if (!is_array($extrasIn)) {
+            $e->add('cost.extras must be an object');
+            $extrasIn = [];
+        }
+        foreach ($extrasIn as $k => $amount) {
+            if (!in_array($k, CostEstimator::EXTRAS, true)) {
+                $e->add("cost.extras.$k is not one of " . implode(', ', CostEstimator::EXTRAS));
+                continue;
+            }
+            $extras[$k] = $e->positive($amount, "cost.extras.$k", true);
+        }
         $multiplier = null;
         if (isset($in['project']['effort_multiplier'])) {
             $multiplier = $e->positive($in['project']['effort_multiplier'], 'project.effort_multiplier');
         }
 
+        $own = OwnProjects::parse($in['own_projects'] ?? null, $e);
+        if ($multiplier !== null && OwnProjects::usedAi($own)) {
+            $e->add('project.effort_multiplier cannot be combined with own_projects built with AI: the AI effect would be counted twice');
+        }
+        $scope = Scope::check($in['scope'] ?? null, $e);
+
         $pricing = is_array($in['pricing'] ?? null) ? $in['pricing'] : [];
         $margin = $pricing['margin'] ?? null;
         $capture = $pricing['value_capture'] ?? null;
+        $maintenance = $pricing['maintenance_rate'] ?? null;
+        if ($maintenance !== null && (!(is_int($maintenance) || is_float($maintenance)) || $maintenance < 0 || $maintenance > 1)) {
+            $e->add('pricing.maintenance_rate must be a number from 0 to 1');
+        }
         $e->throwIfAny();
 
         $warnings = [];
@@ -113,8 +138,13 @@ final class Valuator
             'loc' => Loc::calculate($in['size']['loc'], $trace, $warnings),
         };
 
-        $effort = EffortEstimator::estimate($model, $size, $category, $multiplier, (float) $confidence, $trace, $warnings);
-        $costResult = CostEstimator::estimate($effort, $rate, (float) $overhead, $ai, (float) $confidence, new Random($seed), $iterations, $trace);
+        $effort = EffortEstimator::estimate($model, $size, $category, $multiplier, (float) $confidence, $trace, $warnings, $own);
+        $costResult = CostEstimator::estimate($effort, $rate, (float) $overhead, $ai, (float) $confidence, new Random($seed), $iterations, $trace, $extras);
+        foreach ($extras as $k => $amount) {
+            if ($amount > 0 && ($scope[$k] ?? '') === 'excluded') {
+                Warnings::add($warnings, 'scope_cost_conflict', ['item' => $k]);
+            }
+        }
 
         $value = null;
         if (isset($in['value'])) {
@@ -142,7 +172,14 @@ final class Valuator
             $capture = [$c0, $c1];
         }
         $pe->throwIfAny();
-        $price = PriceRange::calculate($costResult, $value, $margin, $capture ?? [0.0, 0.0], $trace, $warnings);
+        $price = PriceRange::calculate($costResult, $value['cash'] ?? null, $margin, $capture ?? [0.0, 0.0], $trace, $warnings);
+
+        // Yearly maintenance is a separate fee after hand-over: shown next to the price, never added to it.
+        $maintenanceYear = null;
+        if ($maintenance !== null) {
+            $maintenanceYear = ['low' => $price['suggested']['low'] * $maintenance, 'high' => $price['suggested']['high'] * $maintenance];
+            $trace->add('price.maintenance', 'maintenance per year = suggested price * maintenance_rate (not part of the price)', ['maintenance_rate' => $maintenance], array_map(static fn (float $v): float => round($v), $maintenanceYear), null);
+        }
 
         return [
             'schema' => self::OUTPUT_SCHEMA,
@@ -158,13 +195,14 @@ final class Valuator
             'seed' => $seed,
             'size' => ['method' => $method, 'unit' => $model->sizeUnit, 'value' => round($size, 2)],
             'effort_hours' => self::rounded($effort, ['low', 'median', 'high']),
-            'cost_myr' => self::rounded($costResult, ['low', 'median', 'high', 'mean', 'ai_myr']),
-            'value_myr' => $value === null ? null : self::rounded($value, ['low', 'mid', 'high']),
+            'cost_myr' => self::rounded($costResult, ['low', 'median', 'high', 'mean', 'ai_myr', 'extras_myr']),
+            'value_myr' => $value === null ? null : self::rounded($value, ['low', 'mid', 'high']) + ['cash' => self::rounded($value['cash'], ['low', 'mid', 'high'])],
             'price_myr' => [
                 'basis' => $price['basis'],
                 'floor' => round($price['floor']),
                 'ceiling' => $price['ceiling'] === null ? null : round($price['ceiling']),
                 'suggested' => self::rounded($price['suggested'], ['low', 'high']),
+                'maintenance_year' => $maintenanceYear === null ? null : self::rounded($maintenanceYear, ['low', 'high']),
             ],
             'warnings' => $warnings,
             'trace' => $trace->steps(),

@@ -20,6 +20,7 @@ foreach (load_json(__DIR__ . '/fixtures/crosscheck.json') as $case) {
             foreach (['low', 'mid', 'high'] as $k) {
                 assert_near($exp['value_myr'][$k], $out['value_myr'][$k], 0, 0.51, "value $k");
             }
+            assert_near($exp['value_myr']['cash_mid'], $out['value_myr']['cash']['mid'], 0, 0.51, 'cash value');
         }
     };
 }

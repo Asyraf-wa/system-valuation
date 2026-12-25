@@ -65,12 +65,15 @@ $sections = [
     [__('Effort'), [
         __('A log-linear model: ln(hours) = a + b × ln(size). For use cases, the provisional model uses Karner\'s 20 person-hours per use case point; the function point and lines-of-code models are fitted on public datasets (PROMISE). The spread of errors gives the range around the median.'),
         __('AI-assisted and AI-generated builds use the same median effort but a wider range, because the evidence on AI productivity is mixed. If you know from your own projects how much faster AI makes you, you can enter it; the report then marks it as your own assumption.'),
+        __('With your own past projects, their average pace replaces the general one: a = the mean of ln(hours) − b × ln(size). The variance of the model is kept and multiplied by 1 + 1/n for n projects, because a few projects are a small sample.'),
     ]],
     [__('Cost'), [
         __('Effort × hourly rate × (1 + overhead), plus AI tool costs. A seeded Monte Carlo simulation combines the effort range and the rate range; the seed is shown in the report so results can be repeated.'),
+        __('Costs besides development (deployment, training, changes after user testing, warranty) are added as fixed amounts, without overhead. Yearly maintenance is a share of the price, shown separately and never added to it.'),
     ]],
     [__('Value'), [
         __('Yearly benefit to the client (time saved × value of an hour, or money), over a number of years, discounted to today (net present value).'),
+        __('Saved time is not always money. You can say which share becomes real cash; the report shows the whole value, but only the cash part sets the ceiling and the price.'),
     ]],
     [__('Price'), [
         __('Floor: median cost plus margin. Ceiling: the value to the client. Suggested zone: a share of the value, never below the floor. Without a value, the price comes from cost only.'),

@@ -14,6 +14,7 @@ for (const theme of ['light', 'dark']) {
         const page = await ctx.newPage();
         await openExample(page);
         await page.goto(`${base}/report.php?lang=${lang}`);
+        const headOnScreen = await page.locator('.sv-print-head').isVisible();
         await page.emulateMedia({ media: 'print' });
         const r = await page.evaluate(() => {
             const shown = (sel) => [...document.querySelectorAll(sel)].some((el) => getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0);
@@ -30,6 +31,7 @@ for (const theme of ['light', 'dark']) {
             };
         });
         const issues = [];
+        if (headOnScreen) issues.push('print header visible on screen');
         if (r.hiddenShown.length) issues.push(`visible in print: ${r.hiddenShown.join(', ')}`);
         if (!r.printShown) issues.push('print header or footer missing');
         if (r.colourKept !== 'exact' || /rgba?\(0, 0, 0, 0\)/.test(r.bandColour)) issues.push(`chart colour not kept (${r.bandColour}, ${r.colourKept})`);

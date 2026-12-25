@@ -244,11 +244,15 @@
 
 /* Print header and footer (report.php) */
 .sv-print-head {
-    display: flex;
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--border);
+}
+@media print {
+    .sv-print-head {
+        display: flex;
+    }
 }
 .sv-print-foot {
     padding-top: 8px;
@@ -274,6 +278,15 @@
     color: var(--primary);
     font-size: 14px;
     font-weight: 500;
+}
+.accordion .sv-help summary {
+    justify-content: flex-start;
+    padding: 8px 12px;
+    color: var(--primary);
+    font-weight: 500;
+}
+.accordion .sv-help summary::after {
+    display: none;
 }
 .sv-help summary .icon {
     width: 16px;
@@ -337,6 +350,26 @@
     }
     .sv-row .btn-icon {
         grid-column: 2;
+        grid-row: 1;
+    }
+}
+.sv-row-own {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+}
+@media (max-width: 640px) {
+    .sv-row-own {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+    .sv-row-own > :first-child {
+        grid-column: 1 / 3;
+        grid-row: 1;
+    }
+    .sv-row-own .select {
+        grid-column: 1 / 3;
+        grid-row: 3;
+    }
+    .sv-row-own .btn-icon {
+        grid-column: 3;
         grid-row: 1;
     }
 }

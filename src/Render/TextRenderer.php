@@ -20,6 +20,9 @@ final class TextRenderer
             'effort' => 'Usaha (jam-orang)',
             'cost' => 'Kos (RM)',
             'value' => 'Nilai kepada pelanggan (RM)',
+            'cash' => 'daripadanya, tunai',
+            'extras' => 'termasuk kos tambahan',
+            'maintenance' => 'Penyelenggaraan setahun (asing)',
             'price' => 'Julat harga cadangan (RM)',
             'floor' => 'Lantai (kos + margin)',
             'ceiling' => 'Siling (nilai)',
@@ -40,6 +43,9 @@ final class TextRenderer
             'effort' => 'Effort (person-hours)',
             'cost' => 'Cost (RM)',
             'value' => 'Value to client (RM)',
+            'cash' => 'of which cash',
+            'extras' => 'including extra costs',
+            'maintenance' => 'Yearly maintenance (separate)',
             'price' => 'Suggested price range (RM)',
             'floor' => 'Floor (cost + margin)',
             'ceiling' => 'Ceiling (value)',
@@ -72,14 +78,23 @@ final class TextRenderer
         $lines[] = '';
         $lines[] = self::row($t['effort'], $out['effort_hours'], $range, $t['median']);
         $lines[] = self::row($t['cost'], $out['cost_myr'], $range, $t['median']);
+        if ($out['cost_myr']['extras_myr'] > 0) {
+            $lines[] = sprintf('  %-28s %s', $t['extras'], self::num($out['cost_myr']['extras_myr']));
+        }
         if ($out['value_myr'] !== null) {
             $v = $out['value_myr'];
             $lines[] = sprintf('%-30s %s – %s (%s %s)', $t['value'], self::num($v['low']), self::num($v['high']), $t['median'], self::num($v['mid']));
+            if ($v['cash']['mid'] !== $v['mid']) {
+                $lines[] = sprintf('  %-28s %s – %s (%s %s)', $t['cash'], self::num($v['cash']['low']), self::num($v['cash']['high']), $t['median'], self::num($v['cash']['mid']));
+            }
         }
         $p = $out['price_myr'];
         $lines[] = sprintf('%-30s %s – %s', $t['price'], self::num($p['suggested']['low']), self::num($p['suggested']['high']));
         $lines[] = sprintf('  %-28s %s', $t['floor'], self::num($p['floor']));
         $lines[] = sprintf('  %-28s %s', $t['ceiling'], $p['ceiling'] === null ? $t['none'] : self::num($p['ceiling']));
+        if ($p['maintenance_year'] !== null) {
+            $lines[] = sprintf('%-30s %s – %s', $t['maintenance'], self::num($p['maintenance_year']['low']), self::num($p['maintenance_year']['high']));
+        }
         $lines[] = '';
         $lines[] = $t['warnings'] . ':';
         if ($out['warnings'] === []) {

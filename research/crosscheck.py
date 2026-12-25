@@ -38,34 +38,40 @@ def ucp_size(u):
 
 
 def fp_size(f):
+    if "unadjusted" in f:
+        return f["unadjusted"]
     return sum(FP_W[t][lvl] * f.get(t, {}).get(lvl, 0) for t in FP_W for lvl in FP_W[t])
 
 
-def effort(m, size, category, confidence):
+def effort(m, size, category, confidence, own=()):
     c = m["coefficients"]
     cat = m["build_category"][category]
-    mu = c["a"] + c["b"] * math.log(size) + math.log(cat["effort_multiplier"])
-    sigma = math.sqrt(c["sigma"] ** 2 + cat["extra_sigma"] ** 2)
+    a, sigma2 = c["a"], c["sigma"] ** 2
+    if own:
+        a = sum(math.log(p["hours"] / p["size"] ** c["b"] / m["build_category"][p["build_category"]]["effort_multiplier"]) for p in own) / len(own)
+        sigma2 += sigma2 / len(own)
+    mu = a + c["b"] * math.log(size) + math.log(cat["effort_multiplier"])
+    sigma = math.sqrt(sigma2 + cat["extra_sigma"] ** 2)
     z = NormalDist().inv_cdf(0.5 + confidence / 2)
     return {"low": math.exp(mu - z * sigma), "median": math.exp(mu), "high": math.exp(mu + z * sigma)}
 
 
 def value(v):
-    low = high = 0.0
+    low = high = cash = 0.0
     for b in v["benefits"]:
         if b["type"] == "time_saving":
             h, r = b["hours_per_year"], b["rate_myr_hour"]
             hl, hh = (h["low"], h["high"]) if isinstance(h, dict) else (h, h)
             rl, rh = (r["low"], r["high"]) if isinstance(r, dict) else (r, r)
-            low += hl * rl
-            high += hh * rh
+            ml, mh = hl * rl, hh * rh
         else:
             m = b["myr_per_year"]
             ml, mh = (m["low"], m["high"]) if isinstance(m, dict) else (m, m)
-            low += ml
-            high += mh
+        low += ml
+        high += mh
+        cash += (ml + mh) / 2 * b.get("cash_share", 1)
     factor = sum(1 / (1 + v["discount_rate"]) ** t for t in range(1, v["years"] + 1))
-    return {"low": low * factor, "mid": (low + high) / 2 * factor, "high": high * factor}
+    return {"low": low * factor, "mid": (low + high) / 2 * factor, "high": high * factor, "cash_mid": cash * factor}
 
 
 CASES = [
@@ -112,6 +118,24 @@ CASES = [
             "cost": {"rate_myr_hour": 100},
         },
     },
+    {
+        "name": "fp_own_projects_cash_share",
+        "input": {
+            "schema": "system-valuation/input@0.1",
+            "project": {"build_category": "ai_assisted"},
+            "size": {"method": "fp", "fp": {"unadjusted": 180}},
+            "own_projects": [
+                {"size": 120, "hours": 700, "build_category": "traditional"},
+                {"size": 260, "hours": 1900, "build_category": "ai_assisted"},
+                {"size": 90, "hours": 410, "build_category": "ai_assisted"},
+            ],
+            "cost": {"rate_myr_hour": 60},
+            "value": {"benefits": [
+                {"type": "time_saving", "hours_per_year": {"low": 800, "high": 1200}, "rate_myr_hour": 25, "cash_share": 0.35},
+                {"type": "cost_reduction", "myr_per_year": 6000},
+            ], "years": 4, "discount_rate": 0.07},
+        },
+    },
 ]
 
 
@@ -125,7 +149,7 @@ def main():
         size = {"ucp": lambda: ucp_size(inp["size"]["ucp"]),
                 "fp": lambda: fp_size(inp["size"]["fp"]),
                 "loc": lambda: inp["size"]["loc"]["kloc"]}[method]()
-        expected = {"size": size, "effort_hours": effort(m, size, inp["project"]["build_category"], conf)}
+        expected = {"size": size, "effort_hours": effort(m, size, inp["project"]["build_category"], conf, inp.get("own_projects", []))}
         if "value" in inp:
             expected["value_myr"] = value(inp["value"])
         fixtures.append({"name": case["name"], "input": inp, "expected": expected})

@@ -97,9 +97,14 @@ Kontrak input `system-valuation/input@0.1` (lihat [examples/](../examples/)):
 | `cost.rate_myr_hour` | ya | nombor atau `{low, high}` |
 | `cost.overhead` | | contoh 0.3 = 30% |
 | `cost.ai` | | `monthly_subscription_myr`, `months`, `token_myr` |
+| `cost.extras` | | Kos selain pembangunan dalam RM: `deployment`, `training`, `uat`, `warranty`, `other`. Ditambah kepada kos tanpa overhed; margin dikenakan |
+| `own_projects[]` | | Projek lepas pengguna: `{name?, size, hours, build_category}`, saiz dalam unit kaedah yang dipilih. Purata kadarnya menggantikan pekali `a`; `b` dan sigma model kekal, dan varians didarab 1 + 1/n. Tidak boleh digabung dengan `project.effort_multiplier` jika mana-mana projek lepas dibina dengan AI (kesan AI dikira dua kali) |
 | `value.benefits[]` | | `{type: time_saving, hours_per_year, rate_myr_hour}` atau `{type: revenue/cost_reduction/other, myr_per_year}`; nilai boleh `{low, high}` |
+| `value.benefits[].cash_share` | | 0–1: bahagian manfaat yang menjadi wang tunai. Hanya bahagian ini menetapkan siling dan harga. Lalai 1 (dengan amaran bagi `time_saving`) |
 | `value.years`, `value.discount_rate` | | lalai 3 dan 0.08 (dengan amaran) |
 | `pricing.margin`, `pricing.value_capture` | | lalai 0.2 dan `{low: 0.1, high: 0.3}` (dengan amaran) |
+| `pricing.maintenance_rate` | | 0–1: yuran penyelenggaraan setahun sebagai bahagian harga; dilaporkan dalam `price_myr.maintenance_year`, tidak ditambah kepada harga. Tiada lalai |
+| `scope` | | `items{…: included/excluded}` (kunci: `Pricing\Scope::ITEMS`), `warranty_months`, `notes`. Tidak mengubah angka; dicetak pada laporan |
 | `options` | | `model`, `seed`, `iterations`, `confidence` (lalai 0.8) |
 
 Output `system-valuation/output@0.1`: `model` (termasuk ketepatan), `size`, `effort_hours`, `cost_myr`, `value_myr`, `price_myr`, `warnings[]` (kod + parameter + mesej), `trace[]`, `disclaimer`. Semua lalai yang digunakan dilaporkan sebagai amaran.

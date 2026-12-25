@@ -93,6 +93,31 @@ return [
         assert_same('required', $r['errors']['ai_monthly']);
         assert_same('required', EstimateForm::toInput([])['errors']['size_method']);
     },
+    'extras, maintenance, scope, own projects and cash share round trip' => function (): void {
+        $form = ['build_category' => 'traditional', 'size_method' => 'ucp', 'ucp_entry' => 'counts', 'usecases_average' => '5', 'rate_low' => '50',
+            'extra_deployment' => '1,500', 'extra_uat' => '0', 'maintenance_pct' => '12', 'scope_hosting' => 'excluded', 'scope_training' => 'included',
+            'warranty_months' => '3', 'scope_notes' => 'Two rounds of changes',
+            'own_name' => ['Library', '', ''], 'own_size' => ['40', '', '55.5'], 'own_hours' => ['400', '', '600'], 'own_category' => ['traditional', 'traditional', 'ai_assisted'],
+            'benefit_type' => 'time_saving', 'hours_low' => '1000', 'benefit_rate' => '30', 'cash_pct' => '30'];
+        $r = EstimateForm::toInput($form);
+        assert_same([], $r['errors']);
+        $in = $r['input'];
+        assert_same(['deployment' => 1500.0], $in['cost']['extras']);
+        assert_same(0.12, $in['pricing']['maintenance_rate']);
+        assert_same(['items' => ['training' => 'included', 'hosting' => 'excluded'], 'warranty_months' => 3, 'notes' => 'Two rounds of changes'], $in['scope']);
+        assert_same([['name' => 'Library', 'size' => 40.0, 'hours' => 400.0, 'build_category' => 'traditional'], ['size' => 55.5, 'hours' => 600.0, 'build_category' => 'ai_assisted']], $in['own_projects'], 'empty rows are ignored');
+        assert_same(0.3, $in['value']['benefits'][0]['cash_share']);
+        (new Valuator(ModelRepository::default()))->run($in);
+        assert_same($in, EstimateForm::toInput(EstimateForm::fromInput($in))['input']);
+    },
+    'own projects: incomplete rows and a double AI effect are refused' => function (): void {
+        $form = ['build_category' => 'ai_assisted', 'size_method' => 'ucp', 'usecases_average' => '5', 'rate_low' => '50'];
+        $row = fn (string $size, string $hours, string $cat): array => ['own_name' => ['A'], 'own_size' => [$size], 'own_hours' => [$hours], 'own_category' => [$cat]];
+        assert_same('own_incomplete', EstimateForm::toInput($form + $row('40', '', 'traditional'))['errors']['own_projects'] ?? null);
+        assert_same('own_incomplete', EstimateForm::toInput($form + $row('0', '10', 'traditional'))['errors']['own_projects'] ?? null);
+        assert_same('ai_counted_twice', EstimateForm::toInput($form + ['ai_speedup' => '30'] + $row('40', '400', 'ai_generated'))['errors']['ai_speedup'] ?? null);
+        assert_same([], EstimateForm::toInput($form + ['ai_speedup' => '30'] + $row('40', '400', 'traditional'))['errors']);
+    },
     'FP unadjusted total and LOC are accepted' => function (): void {
         $fp = EstimateForm::toInput(['build_category' => 'traditional', 'size_method' => 'fp', 'fp_unadjusted' => '250', 'rate_low' => '60']);
         assert_same(['unadjusted' => 250.0], $fp['input']['size']['fp']);

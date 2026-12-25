@@ -64,9 +64,11 @@ Tool ini ialah **alat bantu keputusan berasaskan bukti**, bukan penentu harga ra
 |---|---|
 | F12 | Saiz: COSMIC |
 | F13 | Model COCOMO II penuh (pemacu kos dan faktor skala) |
-| F14 | Kalibrasi syarikat: muat naik data projek sendiri untuk melaras pekali |
+| F14 | Kalibrasi syarikat: muat naik data projek sendiri untuk melaras pekali. **Versi ringkas siap:** projek lepas dimasukkan dalam borang dan melaras kadar kerja (pekali `a`) |
 | F16 | Paparan ketepatan model awam (MMRE, Pred(25), MAE, SA ikut kategori) |
 | F17 | Perbandingan senario (contoh: tradisional vs dibantu AI) |
+| F18 | Skop sebut harga (termasuk / tidak termasuk, waranti), kos selain pembangunan, dan penyelenggaraan tahunan yang dipaparkan berasingan. **Siap** |
+| F19 | Bahagian tunai: peratus penjimatan masa yang menjadi wang sebenar; hanya bahagian ini menyokong harga. **Siap** |
 
 ## 6. Keperluan bukan fungsian
 

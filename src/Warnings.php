@@ -55,6 +55,18 @@ final class Warnings
             'en' => 'Effort was multiplied by :multiplier: your own assumption, not from data',
             'ms' => 'Usaha didarab dengan :multiplier: andaian anda sendiri, bukan daripada data',
         ],
+        'own_projects' => [
+            'en' => 'Hours are set by your own past projects (:n), not by the model. A few projects are a small sample, so the range stays wide',
+            'ms' => 'Jam kerja ditetapkan oleh projek lepas anda sendiri (:n), bukan oleh model. Beberapa projek ialah sampel kecil, jadi julat kekal lebar',
+        ],
+        'cash_share_default' => [
+            'en' => 'Every hour saved is counted as real cash for the client. If only part of it becomes cash, enter that share: the price is easier to defend',
+            'ms' => 'Setiap jam yang dijimatkan dikira sebagai wang tunai sebenar bagi pelanggan. Jika hanya sebahagian menjadi tunai, masukkan peratusnya: harga lebih mudah dipertahankan',
+        ],
+        'scope_cost_conflict' => [
+            'en' => 'The cost includes ":item", but the scope says it is not included in the price',
+            'ms' => 'Kos merangkumi ":item", tetapi skop menyatakan ia tidak termasuk dalam harga',
+        ],
         'value_price_below_floor' => [
             'en' => 'The value-based price is below the cost floor: the project may not be viable at a price the client would accept',
             'ms' => 'Harga berasaskan nilai lebih rendah daripada lantai kos: projek mungkin tidak berdaya maju pada harga yang sanggup dibayar pelanggan',

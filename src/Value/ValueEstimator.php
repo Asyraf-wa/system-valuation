@@ -11,6 +11,8 @@ use SystemValuation\Warnings;
 /**
  * Value to the client: present value of the yearly benefits the user states.
  * The tool only computes; the benefit figures are the user's assumptions.
+ * cash_share says how much of a benefit becomes real money for the client (overtime, hiring or
+ * spending avoided, new income). Only that part, "cash", supports a price.
  */
 final class ValueEstimator
 {
@@ -21,7 +23,7 @@ final class ValueEstimator
     /**
      * @param array<string, mixed> $in the "value" object of the input
      * @param list<array<string, mixed>> $warnings
-     * @return array{low: float, mid: float, high: float, yearly: array{0: float, 1: float}, years: int, discount_rate: float}
+     * @return array{low: float, mid: float, high: float, cash: array{low: float, mid: float, high: float}, yearly: array{0: float, 1: float}, years: int, discount_rate: float}
      */
     public static function estimate(array $in, Trace $trace, array &$warnings): array
     {
@@ -34,6 +36,8 @@ final class ValueEstimator
 
         $yearLow = 0.0;
         $yearHigh = 0.0;
+        $cashLow = 0.0;
+        $cashHigh = 0.0;
         $items = [];
         foreach ($benefits as $i => $b) {
             $path = "value.benefits[$i]";
@@ -49,9 +53,21 @@ final class ValueEstimator
             } else {
                 [$low, $high] = $e->range($b['myr_per_year'] ?? null, "$path.myr_per_year");
             }
+            $share = $b['cash_share'] ?? null;
+            if ($share === null) {
+                $share = 1.0;
+                if ($b['type'] === 'time_saving') {
+                    Warnings::add($warnings, 'cash_share_default');
+                }
+            } elseif (!(is_int($share) || is_float($share)) || $share < 0 || $share > 1) {
+                $e->add("$path.cash_share must be a number from 0 to 1");
+                $share = 0.0;
+            }
             $yearLow += $low;
             $yearHigh += $high;
-            $items[] = ['type' => $b['type'], 'low' => $low, 'high' => $high];
+            $cashLow += $low * $share;
+            $cashHigh += $high * $share;
+            $items[] = ['type' => $b['type'], 'low' => $low, 'high' => $high, 'cash_share' => $share];
         }
 
         $years = $in['years'] ?? null;
@@ -80,6 +96,7 @@ final class ValueEstimator
             'low' => $yearLow * $factor,
             'mid' => ($yearLow + $yearHigh) / 2 * $factor,
             'high' => $yearHigh * $factor,
+            'cash' => ['low' => $cashLow * $factor, 'mid' => ($cashLow + $cashHigh) / 2 * $factor, 'high' => $cashHigh * $factor],
             'yearly' => [$yearLow, $yearHigh],
             'years' => $years,
             'discount_rate' => (float) $rate,
@@ -93,6 +110,15 @@ final class ValueEstimator
             ['low' => round($result['low']), 'mid' => round($result['mid']), 'high' => round($result['high'])],
             null,
         );
+        if ($cashLow !== $yearLow || $cashHigh !== $yearHigh) {
+            $trace->add(
+                'value.cash',
+                'cash value = sum(yearly benefit * cash_share) * annuity factor',
+                ['yearly_cash' => ['low' => round($cashLow), 'high' => round($cashHigh)]],
+                array_map(static fn (float $v): float => round($v), $result['cash']),
+                null,
+            );
+        }
         return $result;
     }
 }

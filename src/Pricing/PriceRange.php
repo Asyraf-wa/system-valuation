@@ -18,7 +18,7 @@ final class PriceRange
 
     /**
      * @param array{low: float, median: float, high: float} $cost
-     * @param array{low: float, mid: float, high: float}|null $value
+     * @param array{low: float, mid: float, high: float}|null $value the cash part of the value to the client
      * @param array{0: float, 1: float} $capture
      * @param list<array<string, mixed>> $warnings
      * @return array{floor: float, ceiling: ?float, suggested: array{low: float, high: float}, basis: string}
@@ -45,7 +45,7 @@ final class PriceRange
         }
         $trace->add(
             'price.suggested',
-            'low = max(floor, value_mid * capture_low); high = max(low, value_mid * capture_high); ceiling = value_mid',
+            'low = max(floor, value_mid * capture_low); high = max(low, value_mid * capture_high); ceiling = value_mid (cash part of the value)',
             ['value_mid' => round($value['mid']), 'capture' => $capture],
             ['low' => round($low), 'high' => round($high), 'ceiling' => round($value['mid'])],
             null,

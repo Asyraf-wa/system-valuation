@@ -144,6 +144,24 @@ return [
         assert_true(str_contains($rep3, 'anggaran anda sendiri: 30% lebih cepat'), 'speed-up shown as own estimate');
         assert_true(str_contains($rep3, 'andaian anda sendiri, bukan daripada data'), 'speed-up warning shown');
         assert_true(str_contains($c->request('GET', 'estimate.php?edit=1')['body'], 'name="ai_speedup" inputmode="decimal" value="30"'), 'speed-up comes back on edit');
+
+        // Extra costs, scope, own past projects and cash share.
+        $common = ['_token' => $token, '_action' => 'calculate', 'build_category' => 'ai_assisted', 'size_method' => 'ucp', 'ucp_entry' => 'counts', 'usecases_average' => '5', 'rate_low' => '50',
+            'own_name' => ['Projek lama'], 'own_size' => ['40'], 'own_hours' => ['400'], 'own_category' => ['ai_assisted']];
+        $twice = $c->request('POST', 'estimate.php', $common + ['ai_speedup' => '30']);
+        assert_same(200, $twice['status']);
+        assert_true(str_contains($twice['body'], 'jamnya sudah merangkumi kesan AI.') && str_contains($twice['body'], 'value="Projek lama"'), 'double AI effect explained, row kept');
+        $full = $c->request('POST', 'estimate.php', $common + ['extra_training' => '2500', 'scope_training' => 'excluded', 'scope_hosting' => 'excluded', 'scope_source_code' => 'included',
+            'warranty_months' => '3', 'scope_notes' => 'Dua pusingan <b>pindaan</b>', 'maintenance_pct' => '10',
+            'benefit_type' => 'time_saving', 'hours_low' => '3000', 'benefit_rate' => '30', 'cash_pct' => '0']);
+        assert_same(303, $full['status']);
+        $rep4 = $c->request('GET', 'report.php')['body'];
+        assert_no_php_error($rep4, 'report (scope and extras)');
+        foreach (['Apa yang diliputi harga', 'Yuran hosting, pelayan dan domain', '3 bulan pembetulan pepijat percuma', 'pindaan&lt;/b&gt;', 'RM 2,500', 'kira-kira 10.0 jam setiap use case point (model umum: 20)',
+            'Kos merangkumi &quot;Latihan pengguna dan manual&quot;', 'Tunai sebenar: RM 0', 'bukan sebahagian daripada harga', 'Harga terendah yang menampung kos dan margin', 'effort.own_projects'] as $needle) {
+            assert_true(str_contains($rep4, $needle), "scope report shows $needle");
+        }
+        assert_true(!str_contains($rep4, 'tidak diberi (tiada nilai dimasukkan)'), 'a zero ceiling is shown as RM 0, not as missing');
     },
     'example and JSON import open the report' => function () use ($base, $root): void {
         $c = new WebClient($base);
@@ -177,7 +195,10 @@ return [
         $hp = $c->request('POST', 'contribute.php', $form + ['website' => 'http://spam.example']);
         assert_same(303, $hp['status']);
         assert_same([], glob("$dir/*.json") ?: [], 'honeypot saves nothing');
-        $ok = $c->request('POST', 'contribute.php', $form);
+        // Attach an estimate with names in it: the names must not be saved.
+        $c->request('POST', 'estimate.php', ['_token' => $token, '_action' => 'calculate', 'project_name' => 'RahsiaSatu', 'build_category' => 'traditional', 'size_method' => 'ucp', 'ucp_entry' => 'counts',
+            'usecases_average' => '5', 'rate_low' => '50', 'own_name' => ['RahsiaDua'], 'own_size' => ['40'], 'own_hours' => ['400'], 'own_category' => ['traditional'], 'scope_notes' => 'RahsiaTiga']);
+        $ok = $c->request('POST', 'contribute.php', $form + ['attach_estimate' => '1']);
         assert_same(303, $ok['status']);
         $thanks = $c->request('GET', 'contribute.php');
         assert_true((bool) preg_match('/C-\d{8}-[0-9A-F]{8}/', $thanks['body'], $m), 'reference shown');
@@ -185,6 +206,8 @@ return [
         assert_same(1, count($files));
         $doc = json_decode((string) file_get_contents($files[0]), true);
         assert_same($m[0], $doc['reference']);
+        assert_true(isset($doc['estimate_input']['own_projects'][0]['size']), 'estimate attached');
+        assert_true(!str_contains((string) json_encode($doc), 'Rahsia'), 'names and notes are dropped');
         assert_same('ai_assisted', $doc['record']['build_category']);
         assert_same('req;build', $doc['record']['phases_covered']);
         assert_same(false, $doc['consent']['consent_open_publish']);

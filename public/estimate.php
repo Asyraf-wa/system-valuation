@@ -8,6 +8,8 @@ require __DIR__ . '/includes/helpers.php';
 require __DIR__ . '/includes/labels.php';
 
 use SystemValuation\Input\EstimateForm;
+use SystemValuation\Estimation\CostEstimator;
+use SystemValuation\Pricing\Scope;
 use SystemValuation\Sizing\UseCasePoints;
 use SystemValuation\ValidationException;
 
@@ -94,6 +96,24 @@ $row = function (string $prefix, array $types, string $nameLabel, string $typeLa
         . '<button class="btn btn-ghost btn-icon" type="button" data-remove-row aria-label="' . e(__('Remove this row')) . '">' . icon('x') . '</button>'
         . '</div>';
 };
+
+/** One past project: name, size, actual hours, how it was built. */
+$ownRow = function (string $name = '', string $size = '', string $hours = '', string $category = 'traditional'): string {
+    $opts = '';
+    foreach (['traditional' => __('Traditional'), 'ai_assisted' => __('AI-assisted'), 'ai_generated' => __('AI-generated')] as $value => $label) {
+        $opts .= '<option value="' . $value . '"' . ($value === $category ? ' selected' : '') . '>' . e($label) . '</option>';
+    }
+    return '<div class="sv-row sv-row-own" data-row>'
+        . '<input class="input" name="own_name[]" value="' . e($name) . '" maxlength="120" placeholder="' . e(__('e.g. Library system 2024')) . '" aria-label="' . e(__('Past project name (optional)')) . '">'
+        . '<input class="input" name="own_size[]" value="' . e($size) . '" inputmode="decimal" placeholder="' . e(__('Size')) . '" aria-label="' . e(__('Size of the past project')) . '">'
+        . '<input class="input" name="own_hours[]" value="' . e($hours) . '" inputmode="decimal" placeholder="' . e(__('Actual hours')) . '" aria-label="' . e(__('Actual hours of the past project')) . '">'
+        . '<select class="select" name="own_category[]" aria-label="' . e(__('How the past project was built')) . '">' . $opts . '</select>'
+        . '<button class="btn btn-ghost btn-icon" type="button" data-remove-row aria-label="' . e(__('Remove this row')) . '">' . icon('x') . '</button>'
+        . '</div>';
+};
+$ownCol = fn (string $k): array => is_array($form["own_$k"] ?? null) ? $form["own_$k"] : [];
+$ownUsed = array_filter(array_merge($ownCol('name'), $ownCol('size'), $ownCol('hours')), fn ($x) => trim($x) !== '') !== [];
+$extrasUsed = array_filter(array_map(fn ($k) => $form["extra_$k"] ?? '', CostEstimator::EXTRAS), fn ($x) => $x !== '') !== [];
 
 /** A labelled number input. */
 $numField = function (string $name, string $label, string $hint = '', string $placeholder = '', string $suffix = '') use ($v, $errors): string {
@@ -331,6 +351,25 @@ require __DIR__ . '/includes/layout-start.php';
                     __('KLOC means thousands of lines: 12,500 lines is 12.5 KLOC. Count only the system\'s own code, not libraries downloaded from elsewhere.'))) ?>
                 <?= $numField('kloc', __('Thousands of lines of code (KLOC)'), __('e.g. 12.5 for 12,500 lines'), '12.5') ?>
             </div>
+
+            <details class="accordion" <?= $ownUsed ? 'open' : '' ?>>
+                <summary><?= e(__('Use the real hours of your own past projects (optional)')) ?></summary>
+                <div class="accordion-body stack">
+                    <p class="small muted"><?= e(__('The best guide to your next project is your last one. Add finished projects with their size and actual hours, and the tool uses your own pace instead of the general one.')) ?></p>
+                    <?= $help($p(
+                        __('Size must be measured the same way as above: use case points if you chose use cases, function points for FP, or thousands of lines for LOC. To get it, make an estimate for the finished project first; its report shows the size at the top.'),
+                        __('Count the hours of everyone, for the whole project. Example: 2 people, 20 hours a week each, for 10 weeks is 400 hours. If the size was 40 use case points, your pace is 10 hours per point, against about 20 in the general model.'),
+                        __('One project is only one example, so the range stays wide. It gets a little narrower with each project you add.'),
+                        __('If a past project was built with AI, its hours already include the AI effect. Then leave the "How much faster" question in step 1 empty.'),
+                    )) ?>
+                    <div class="stack" style="gap: 8px" data-rows="own">
+                        <?php foreach (array_keys($ownCol('size') ?: ['']) as $i): ?><?= $ownRow($ownCol('name')[$i] ?? '', $ownCol('size')[$i] ?? '', $ownCol('hours')[$i] ?? '', $ownCol('category')[$i] ?? 'traditional') ?><?php endforeach; ?>
+                    </div>
+                    <template data-row-template="own"><?= $ownRow() ?></template>
+                    <div><button class="btn btn-outline btn-sm" type="button" data-add-row="own"><?= icon('plus') ?> <?= e(__('Add a past project')) ?></button></div>
+                    <?= field_error($errors, 'own_projects') ?>
+                </div>
+            </details>
         </div>
     </section>
 
@@ -356,6 +395,16 @@ require __DIR__ . '/includes/layout-start.php';
                 <?= $numField('ai_months', __('Number of months'), __('How long the subscriptions are used for this project.'), '4') ?>
                 <?= $numField('ai_tokens', __('Token or API cost (RM)'), __('Pay-per-use AI charges. Leave empty if none.'), '0') ?>
             </div>
+            <details class="accordion" <?= $extrasUsed ? 'open' : '' ?>>
+                <summary><?= e(__('Costs besides development (optional)')) ?></summary>
+                <div class="accordion-body stack">
+                    <p class="small muted"><?= e(__('Work around the code that is easy to forget. Each amount is added to the cost as it is, without overhead.')) ?></p>
+                    <p class="small muted"><?= e(__('Do not count twice: the hours above may already cover some testing and documentation. Only enter work you are sure is extra. Yearly maintenance goes in step 5.')) ?></p>
+                    <div class="grid grid-3" style="gap: 16px">
+                        <?php foreach (extra_labels() as $key => [$label, $hint]): ?><?= $numField("extra_$key", $label, $hint, '0') ?><?php endforeach; ?>
+                    </div>
+                </div>
+            </details>
         </div>
     </section>
 
@@ -380,6 +429,12 @@ require __DIR__ . '/includes/layout-start.php';
                     <?= $numField('hours_high', __('Hours saved per year, high'), '', '4000') ?>
                     <?= $numField('benefit_rate', __('Value of one hour to the client (RM)'), __('Roughly the hourly pay of the staff who save time.'), '35') ?>
                 </div>
+                <?= $numField('cash_pct', __('How much of this saving becomes real cash? (%) · optional'), __('Leave empty to count all of it.'), '100') ?>
+                <?= $help($p(
+                    __('Saved time is only money when the client spends less or earns more because of it: less overtime, a post that need not be filled, or more customers served.'),
+                    __('If staff simply have time for other work, that is still a benefit, but few clients will pay for it. Example: 1,000 hours saved, of which 300 were paid overtime, is 30%.'),
+                    __('The report shows the whole value, but only the cash part sets the ceiling and the suggested price.'),
+                ), __('Why does this matter?')) ?>
             </div>
             <div class="grid grid-2" style="gap: 16px" data-show-for="benefit=money" <?= ($form['benefit_type'] ?? 'none') !== 'money' ? 'hidden' : '' ?>>
                 <?= $numField('money_low', __('RM per year, low'), __('Extra sales, or costs the client no longer pays, e.g. printing or overtime.'), '50000') ?>
@@ -407,6 +462,31 @@ require __DIR__ . '/includes/layout-start.php';
                 <?= $numField('capture_low_pct', __('Share of value as price, low (%)'), __('Default 10%.'), '10') ?>
                 <?= $numField('capture_high_pct', __('Share of value as price, high (%)'), __('Default 30%.'), '30') ?>
             </div>
+            <?= $numField('maintenance_pct', __('Yearly maintenance fee (% of the price) · optional'), __('Shown separately in the report, never added to the price. There is no default, because we have no verified figure for it.')) ?>
+            <details class="accordion" <?= array_filter(array_map(fn ($k) => $form["scope_$k"] ?? '', Scope::ITEMS)) || ($form['warranty_months'] ?? '') !== '' || ($form['scope_notes'] ?? '') !== '' ? 'open' : '' ?>>
+                <summary><?= e(__('What the price covers (recommended for a quote)')) ?></summary>
+                <div class="accordion-body stack">
+                    <p class="small muted"><?= e(__('Say clearly what is included and what is not. It is printed on the report and protects you from extra work nobody agreed to pay for. It does not change the numbers.')) ?></p>
+                    <div class="grid grid-2" style="gap: 12px 16px">
+                        <?php foreach (scope_labels() as $key => $label): $name = "scope_$key"; ?>
+                            <div class="field">
+                                <label class="label" for="<?= $name ?>"><?= e($label) ?></label>
+                                <select class="select" id="<?= $name ?>" name="<?= $name ?>" <?= invalid_attrs($errors, $name) ?>>
+                                    <?php foreach (['' => __('Not stated'), 'included' => __('Included'), 'excluded' => __('Not included')] as $val => $text): ?>
+                                        <option value="<?= $val ?>" <?= ($form[$name] ?? '') === $val ? 'selected' : '' ?>><?= e($text) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <?= field_error($errors, $name) ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <?= $numField('warranty_months', __('Warranty: months of free bug fixing'), __('Bugs only, not new features. Enter 0 for none.')) ?>
+                    <div class="field">
+                        <label class="label" for="scope_notes"><?= e(__('Other limits')) ?></label>
+                        <textarea class="textarea" id="scope_notes" name="scope_notes" maxlength="<?= Scope::MAX_NOTES ?>" placeholder="<?= e(__('e.g. Two rounds of design changes. New features are quoted separately.')) ?>"><?= $v('scope_notes') ?></textarea>
+                    </div>
+                </div>
+            </details>
             <div class="field" style="max-width: 280px">
                 <label class="label" for="confidence_pct"><?= e(__('Range shown in the report')) ?></label>
                 <select class="select" id="confidence_pct" name="confidence_pct" aria-describedby="confidence_pct-hint">

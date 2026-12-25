@@ -73,7 +73,11 @@ function num(float $v, int $decimals = 0): string
 /** Engine warning in the page language. */
 function warning_text(array $w): string
 {
-    return Warnings::format((string) $w['code'], (array) ($w['params'] ?? []), locale() === 'ms' ? 'ms' : 'en');
+    $params = (array) ($w['params'] ?? []);
+    if ($w['code'] === 'scope_cost_conflict') {
+        $params['item'] = scope_labels()[$params['item']] ?? $params['item'];
+    }
+    return Warnings::format((string) $w['code'], $params, locale() === 'ms' ? 'ms' : 'en');
 }
 
 /** Engine disclaimer in the page language. */
@@ -131,6 +135,11 @@ function contribution_slot(): bool
 
 function save_contribution(array $result, ?array $estimateInput): string
 {
+    // The form promises not to ask for names: drop free text that may hold them.
+    unset($estimateInput['project']['name'], $estimateInput['scope']['notes']);
+    foreach (array_keys($estimateInput['own_projects'] ?? []) as $i) {
+        unset($estimateInput['own_projects'][$i]['name']);
+    }
     $dir = private_dir(CONTRIBUTIONS_DIR);
     $id = 'C-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
     $doc = [
@@ -172,6 +181,8 @@ function error_text(string $code, array $params = []): string
         'price_without_client' => __('A project without a client has no price. Leave this empty.'),
         'pricing_without_client' => __('For a project without a client, choose "none".'),
         'must_be_positive' => __('Enter a value above 0, or leave it empty.'),
+        'own_incomplete' => __('Each past project needs a size and its actual hours, both above 0.'),
+        'ai_counted_twice' => __('Leave this empty: one of your past projects was built with AI, so its hours already include the AI effect.'),
         default => __('Check this value.'),
     };
 }

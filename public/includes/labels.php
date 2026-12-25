@@ -24,6 +24,35 @@ function help_ul(string ...$items): string
     return '<ul>' . implode('', array_map(fn (string $t): string => '<li>' . e($t) . '</li>', $items)) . '</ul>';
 }
 
+/** What a quote may or may not cover: scope item => label (keys from src/Pricing/Scope.php). */
+function scope_labels(): array
+{
+    return [
+        'deployment' => __('Putting the system live (deployment)'),
+        'training' => __('User training and manuals'),
+        'uat' => __('Changes after user testing (UAT)'),
+        'hosting' => __('Hosting, server and domain fees'),
+        'licences' => __('Third-party licences and paid services'),
+        'data_migration' => __('Moving data from an old system'),
+        'content_entry' => __('Entering content or initial data'),
+        'security_test' => __('Independent security testing'),
+        'source_code' => __('Handing over the source code'),
+        'maintenance' => __('Maintenance after the warranty'),
+    ];
+}
+
+/** Extra costs outside the development hours: key => [label, hint] (keys from src/Estimation/CostEstimator.php). */
+function extra_labels(): array
+{
+    return [
+        'deployment' => [__('Deployment and security set-up (RM)'), __('Server or cloud set-up, security hardening, going live.')],
+        'training' => [__('Training and documentation (RM)'), __('Training sessions, user manuals.')],
+        'uat' => [__('Changes after user testing (RM)'), __('Rounds of changes after the client tries the system.')],
+        'warranty' => [__('Warranty work (RM)'), __('Free bug fixing you expect to do after hand-over.')],
+        'other' => [__('Other costs (RM)'), __('Anything else, e.g. travel or a paid service you cover.')],
+    ];
+}
+
 /** Help shared by the estimate and contribution forms. */
 function help_use_cases(): string
 {

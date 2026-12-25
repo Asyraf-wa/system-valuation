@@ -84,7 +84,8 @@
       "value_myr": {
         "low": 132677.53692929566,
         "mid": 181010.06823925336,
-        "high": 229342.59954921107
+        "high": 229342.59954921107,
+        "cash_mid": 181010.06823925336
       }
     }
   },
@@ -157,6 +158,74 @@
         "low": 11291.812707243294,
         "median": 34224.32201518251,
         "high": 103730.39721492691
+      }
+    }
+  },
+  {
+    "name": "fp_own_projects_cash_share",
+    "input": {
+      "schema": "system-valuation/input@0.1",
+      "project": {
+        "build_category": "ai_assisted"
+      },
+      "size": {
+        "method": "fp",
+        "fp": {
+          "unadjusted": 180
+        }
+      },
+      "own_projects": [
+        {
+          "size": 120,
+          "hours": 700,
+          "build_category": "traditional"
+        },
+        {
+          "size": 260,
+          "hours": 1900,
+          "build_category": "ai_assisted"
+        },
+        {
+          "size": 90,
+          "hours": 410,
+          "build_category": "ai_assisted"
+        }
+      ],
+      "cost": {
+        "rate_myr_hour": 60
+      },
+      "value": {
+        "benefits": [
+          {
+            "type": "time_saving",
+            "hours_per_year": {
+              "low": 800,
+              "high": 1200
+            },
+            "rate_myr_hour": 25,
+            "cash_share": 0.35
+          },
+          {
+            "type": "cost_reduction",
+            "myr_per_year": 6000
+          }
+        ],
+        "years": 4,
+        "discount_rate": 0.07
+      }
+    },
+    "expected": {
+      "size": 180,
+      "effort_hours": {
+        "low": 234.40938224903076,
+        "median": 986.3099184128843,
+        "high": 4150.035488452181
+      },
+      "value_myr": {
+        "low": 88067.49266806206,
+        "mid": 105003.54895038168,
+        "high": 121939.6052327013,
+        "cash_mid": 49961.366032842896
       }
     }
   }

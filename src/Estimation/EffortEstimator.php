@@ -17,6 +17,7 @@ final class EffortEstimator
 {
     /**
      * @param list<array<string, mixed>> $warnings
+     * @param list<array{size: float, hours: float, build_category: string}> $ownProjects
      * @return array{mu: float, sigma: float, low: float, median: float, high: float}
      */
     public static function estimate(
@@ -27,6 +28,7 @@ final class EffortEstimator
         float $confidence,
         Trace $trace,
         array &$warnings,
+        array $ownProjects = [],
     ): array {
         if ($model->validSizeRange !== null && ($size < $model->validSizeRange[0] || $size > $model->validSizeRange[1])) {
             Warnings::add($warnings, 'size_extrapolation', [
@@ -42,8 +44,10 @@ final class EffortEstimator
             Warnings::add($warnings, 'effort_multiplier_input', ['multiplier' => round($multiplierOverride, 4), 'category' => $buildCategory]);
         }
         $multiplier = $multiplierOverride ?? $cat['effort_multiplier'];
-        $mu = $model->a + $model->b * log($size) + log($multiplier);
-        $sigma = sqrt($model->sigma ** 2 + $cat['extra_sigma'] ** 2);
+        $n = count($ownProjects);
+        $a = $n > 0 ? OwnProjects::intercept($ownProjects, $model, $trace, $warnings) : $model->a;
+        $mu = $a + $model->b * log($size) + log($multiplier);
+        $sigma = sqrt($model->sigma ** 2 * ($n > 0 ? 1 + 1 / $n : 1) + $cat['extra_sigma'] ** 2);
 
         $z = Normal::quantile(0.5 + $confidence / 2);
         $result = [
@@ -57,13 +61,15 @@ final class EffortEstimator
         $trace->add(
             'effort.model',
             'median_hours = exp(a) * size^b',
-            ['model' => $model->key(), 'a' => $model->a, 'b' => $model->b, 'size' => round($size, 3), 'size_unit' => $model->sizeUnit],
-            round(exp($model->a + $model->b * log($size)), 1),
-            $model->dataset,
+            ['model' => $model->key(), 'a' => $a, 'b' => $model->b, 'size' => round($size, 3), 'size_unit' => $model->sizeUnit],
+            round(exp($a + $model->b * log($size)), 1),
+            $n > 0 ? null : $model->dataset,
         );
         $trace->add(
             'effort.build_category',
-            'median_hours *= multiplier; sigma = sqrt(sigma_model^2 + extra_sigma^2)',
+            $n > 0
+                ? 'median_hours *= multiplier; sigma = sqrt(sigma_model^2 * (1 + 1/n) + extra_sigma^2), n = own projects'
+                : 'median_hours *= multiplier; sigma = sqrt(sigma_model^2 + extra_sigma^2)',
             [
                 'build_category' => $buildCategory,
                 'multiplier' => $multiplier,

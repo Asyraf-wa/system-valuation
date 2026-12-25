@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SystemValuation\Input;
 
+use SystemValuation\Estimation\CostEstimator;
+use SystemValuation\Pricing\Scope;
 use SystemValuation\Sizing\UseCasePoints;
 use SystemValuation\Valuator;
 
@@ -110,6 +112,12 @@ final class EstimateForm
             $errors['size_method'] = 'required';
         }
 
+        $own = self::ownProjects($f, $errors);
+        $usedAi = array_diff(array_column($own, 'build_category'), ['traditional']) !== [];
+        if (isset($project['effort_multiplier']) && $usedAi) {
+            $errors['ai_speedup'] = 'ai_counted_twice';
+        }
+
         // Cost
         $rateLow = self::num($s('rate_low'), 'rate_low', $errors, 0.01, 100000);
         $rateHigh = self::num($s('rate_high'), 'rate_high', $errors, 0.01, 100000);
@@ -139,7 +147,17 @@ final class EstimateForm
             $cost['ai'] = $ai;
         }
 
+        foreach (CostEstimator::EXTRAS as $key) {
+            $v = self::num($s("extra_$key"), "extra_$key", $errors, 0);
+            if ($v !== null && $v > 0) {
+                $cost['extras'][$key] = $v;
+            }
+        }
+
         $in = ['schema' => Valuator::INPUT_SCHEMA, 'project' => $project, 'size' => $size, 'cost' => $cost];
+        if ($own !== []) {
+            $in['own_projects'] = $own;
+        }
 
         // Value
         $benefitType = $s('benefit_type') ?: 'none';
@@ -150,6 +168,10 @@ final class EstimateForm
                 $errors['benefit_rate'] = 'required';
             }
             $in['value']['benefits'] = [['type' => 'time_saving', 'hours_per_year' => $hours, 'rate_myr_hour' => $rate ?? 0]];
+            $cash = self::num($s('cash_pct'), 'cash_pct', $errors, 0, 100);
+            if ($cash !== null) {
+                $in['value']['benefits'][0]['cash_share'] = $cash / 100;
+            }
         } elseif ($benefitType === 'money') {
             $myr = self::range($s('money_low'), $s('money_high'), 'money_low', 'money_high', $errors);
             $in['value']['benefits'] = [['type' => 'other', 'myr_per_year' => $myr]];
@@ -181,6 +203,28 @@ final class EstimateForm
                 $errors['capture_high_pct'] = 'low_above_high';
             }
             $in['pricing']['value_capture'] = ['low' => $capLow / 100, 'high' => $capHigh / 100];
+        }
+
+        $maintenance = self::num($s('maintenance_pct'), 'maintenance_pct', $errors, 0, 100);
+        if ($maintenance !== null) {
+            $in['pricing']['maintenance_rate'] = $maintenance / 100;
+        }
+
+        // Scope of the quote
+        foreach (Scope::ITEMS as $item) {
+            $state = $s("scope_$item");
+            if (in_array($state, Scope::STATES, true)) {
+                $in['scope']['items'][$item] = $state;
+            } elseif ($state !== '') {
+                $errors["scope_$item"] = 'invalid_option';
+            }
+        }
+        $warranty = self::int($s('warranty_months'), 'warranty_months', $errors, 0, Scope::MAX_WARRANTY_MONTHS);
+        if ($warranty !== null) {
+            $in['scope']['warranty_months'] = $warranty;
+        }
+        if ($s('scope_notes') !== '') {
+            $in['scope']['notes'] = mb_substr($s('scope_notes'), 0, Scope::MAX_NOTES);
         }
 
         // Options: interval level on the form; seed, iterations and model kept from an imported input.
@@ -268,6 +312,20 @@ final class EstimateForm
         $f['ai_months'] = $str($in['cost']['ai']['months'] ?? '');
         $f['ai_tokens'] = $str($in['cost']['ai']['token_myr'] ?? '');
 
+        foreach (CostEstimator::EXTRAS as $key) {
+            $f["extra_$key"] = $str($in['cost']['extras'][$key] ?? '');
+        }
+        foreach (is_array($in['own_projects'] ?? null) ? $in['own_projects'] : [] as $p) {
+            foreach (['name' => 'name', 'size' => 'size', 'hours' => 'hours', 'category' => 'build_category'] as $field => $key) {
+                $f["own_$field"][] = $str($p[$key] ?? '');
+            }
+        }
+        foreach (Scope::ITEMS as $item) {
+            $f["scope_$item"] = $str($in['scope']['items'][$item] ?? '');
+        }
+        $f['warranty_months'] = $str($in['scope']['warranty_months'] ?? '');
+        $f['scope_notes'] = $str($in['scope']['notes'] ?? '');
+
         $benefit = $in['value']['benefits'][0] ?? null;
         $f['benefit_type'] = 'none';
         if (is_array($benefit)) {
@@ -276,6 +334,7 @@ final class EstimateForm
                 $f['benefit_type'] = 'time_saving';
                 [$f['hours_low'], $f['hours_high']] = $pair($benefit['hours_per_year'] ?? '');
                 $f['benefit_rate'] = $str($benefit['rate_myr_hour'] ?? '');
+                $f['cash_pct'] = isset($benefit['cash_share']) ? $str($benefit['cash_share'] * 100) : '';
             } else {
                 $f['benefit_type'] = 'money';
                 [$f['money_low'], $f['money_high']] = $pair($benefit['myr_per_year'] ?? '');
@@ -284,6 +343,7 @@ final class EstimateForm
         $f['value_years'] = $str($in['value']['years'] ?? '');
         $f['discount_pct'] = isset($in['value']['discount_rate']) ? $str($in['value']['discount_rate'] * 100) : '';
         $f['margin_pct'] = isset($in['pricing']['margin']) ? $str($in['pricing']['margin'] * 100) : '';
+        $f['maintenance_pct'] = isset($in['pricing']['maintenance_rate']) ? $str($in['pricing']['maintenance_rate'] * 100) : '';
         $cap = $in['pricing']['value_capture'] ?? null;
         $f['capture_low_pct'] = is_array($cap) && isset($cap['low']) ? $str($cap['low'] * 100) : '';
         $f['capture_high_pct'] = is_array($cap) && isset($cap['high']) ? $str($cap['high'] * 100) : '';
@@ -352,6 +412,36 @@ final class EstimateForm
                 continue;
             }
             $rows[] = ['name' => mb_substr($name, 0, 120), 'type' => $type];
+        }
+        return $rows;
+    }
+
+    /**
+     * Past projects from own_name[], own_size[], own_hours[], own_category[]. Rows without size and hours are ignored
+     * unless they have a name.
+     *
+     * @param array<string, string> $errors
+     * @return list<array{name?: string, size: float, hours: float, build_category: string}>
+     */
+    private static function ownProjects(array $f, array &$errors): array
+    {
+        $col = static fn (string $k): array => is_array($f["own_$k"] ?? null) ? array_values($f["own_$k"]) : [];
+        [$names, $sizes, $hours, $categories] = [$col('name'), $col('size'), $col('hours'), $col('category')];
+        $cell = static fn (array $c, int $i): string => is_string($c[$i] ?? null) ? trim($c[$i]) : '';
+        $rows = [];
+        for ($i = 0; $i < max(count($names), count($sizes), count($hours)); $i++) {
+            [$name, $size, $hour] = [$cell($names, $i), $cell($sizes, $i), $cell($hours, $i)];
+            if ($name === '' && $size === '' && $hour === '') {
+                continue;
+            }
+            $bad = [];
+            $sizeN = self::num($size, 'x', $bad, 0.001);
+            $hourN = self::num($hour, 'x', $bad, 0.1);
+            if ($sizeN === null || $hourN === null || !in_array($cell($categories, $i), Valuator::BUILD_CATEGORIES, true)) {
+                $errors['own_projects'] = 'own_incomplete';
+                continue;
+            }
+            $rows[] = ($name !== '' ? ['name' => mb_substr($name, 0, 120)] : []) + ['size' => $sizeN, 'hours' => $hourN, 'build_category' => $cell($categories, $i)];
         }
         return $rows;
     }

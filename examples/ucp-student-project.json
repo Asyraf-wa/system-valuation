@@ -113,6 +113,18 @@
     "years": 3,
     "discount_rate": 0.08
   },
+  "scope": {
+    "items": {
+      "deployment": "included",
+      "training": "included",
+      "source_code": "included",
+      "hosting": "excluded",
+      "licences": "excluded",
+      "data_migration": "excluded",
+      "maintenance": "excluded"
+    },
+    "warranty_months": 3
+  },
   "pricing": {
     "margin": 0.2,
     "value_capture": {
